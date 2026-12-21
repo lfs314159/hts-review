@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 学习法三步落地 · 知识框架与底层逻辑（高通量测序）</title>
+<style>
+  :root{
+    --ink:#1c2430; --muted:#5b6b7c; --line:#dde4ec; --bg:#f6f8fb; --card:#ffffff;
+    --blue:#1f4e79; --blue-bg:#eef4fb; --green:#1e7a4d; --green-bg:#edf7f1;
+    --amber:#8a5a00; --amber-bg:#fff7e8; --red:#a03030; --red-bg:#fdf0f0; --purple:#5a3e8f; --purple-bg:#f3eff9;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;line-height:1.75;font-size:16px}
+  .wrap{max-width:1000px;margin:0 auto;padding:28px 22px 80px}
+  header.hero{background:linear-gradient(135deg,#16324f,#1f4e79 60%,#2a6496);color:#fff;border-radius:14px;padding:30px 30px 24px;margin-bottom:26px}
+  header.hero h1{margin:0 0 8px;font-size:26px;letter-spacing:.5px}
+  header.hero p{margin:6px 0;color:#d9e6f2;font-size:14.5px}
+  .tagline{display:inline-block;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);padding:2px 10px;border-radius:20px;font-size:12.5px;margin:2px 6px 0 0}
+  h2.part{font-size:22px;margin:46px 0 6px;padding:12px 16px;background:#16324f;color:#fff;border-radius:10px}
+  h2.part small{font-weight:400;font-size:13px;color:#c8d8e8;margin-left:10px}
+  h3{font-size:18px;margin:30px 0 10px;color:var(--blue);border-left:5px solid var(--blue);padding-left:10px}
+  h4{font-size:15.5px;margin:20px 0 8px;color:#233}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .card.blue{background:var(--blue-bg);border-color:#c7d8ec}
+  .card.green{background:var(--green-bg);border-color:#bfe0cc}
+  .card.amber{background:var(--amber-bg);border-color:#ecd9ae}
+  .card.red{background:var(--red-bg);border-color:#ecc7c7}
+  .card.purple{background:var(--purple-bg);border-color:#d5c8e8}
+  table{width:100%;border-collapse:collapse;background:#fff;font-size:14px;margin:10px 0}
+  th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+  th{background:#e9eff6;color:#16324f;font-weight:600}
+  tr:nth-child(even) td{background:#fbfcfe}
+  code,.mono{font-family:Consolas,"Courier New",monospace;background:#eef1f5;border-radius:4px;padding:1px 5px;font-size:13.5px;color:#24384d}
+  .pill{display:inline-block;font-size:12px;padding:1px 9px;border-radius:12px;margin-right:6px;white-space:nowrap}
+  .pill.b{background:#dce9f8;color:#1f4e79}.pill.g{background:#d7ecdf;color:#1e7a4d}.pill.a{background:#faeccd;color:#8a5a00}.pill.r{background:#f7dcdc;color:#a03030}.pill.p{background:#e5dbf3;color:#5a3e8f}
+  ul,ol{padding-left:22px;margin:8px 0}
+  li{margin:5px 0}
+  .kv{font-size:14px;color:var(--muted)}
+  .fig{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin:14px 0;overflow-x:auto}
+  .fig figcaption{font-size:13px;color:var(--muted);margin-top:8px;text-align:center}
+  .qa{border-left:4px solid var(--blue);background:#f4f8fd;padding:12px 16px;margin:14px 0;border-radius:0 8px 8px 0}
+  .qa .q{font-weight:700;color:var(--blue)}
+  .logic{counter-reset:lg}
+  .logic .card{position:relative;padding-top:18px}
+  .logic .card::before{counter-increment:lg;content:"逻辑 " counter(lg);position:absolute;top:-13px;left:16px;background:var(--blue);color:#fff;font-size:12.5px;padding:3px 12px;border-radius:14px}
+  .score{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .score span{font-size:12.5px;border-radius:6px;padding:2px 10px;background:#eef1f5;color:#33475c}
+  .divider{height:1px;background:var(--line);margin:34px 0}
+  a{color:#1f4e79}
+  .small{font-size:13px;color:var(--muted)}
+  .toc{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 20px;font-size:14px;column-count:2;column-gap:34px}
+  .toc a{display:block;margin:3px 0;text-decoration:none}
+  .toc a:hover{text-decoration:underline}
+  .warn{border-left:4px solid var(--red);background:var(--red-bg);padding:10px 14px;border-radius:0 8px 8px 0;font-size:14.5px}
+  .tip{border-left:4px solid var(--green);background:var(--green-bg);padding:10px 14px;border-radius:0 8px 8px 0;font-size:14.5px}
+  blockquote{margin:10px 0;padding:8px 14px;border-left:4px solid #9db8d2;background:#f4f8fd;color:#33506b;font-size:14.5px;border-radius:0 6px 6px 0}
+  blockquote .src{display:block;font-size:12.5px;color:#7d94ab;margin-top:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <h1>AI 学习法三步落地：知识框架 × 底层逻辑 × 费曼问答</h1>
+  <p>课程：《高通量测序技术与数据分析》（天津医科大学 · 24 生信班）· 学习者：陆凤山 2024018107</p>
+  <p>生成日期：2026-11-21 · 方法来源：Ali Abdaal「AI 三步学习法」</p>
+  <div>
+    <span class="tagline">第一步：喂全资料 → 搭知识框架</span>
+    <span class="tagline">第二步：挖底层逻辑 → 建专家思维</span>
+    <span class="tagline">第三步：AI 反向提问 → 费曼查漏补缺</span>
+  </div>
+</header>
+
+<div class="tip">
+<b>这份文档怎么用？</b>它是三步法的「前两步」成品 + 第三步的开局规则。阅读顺序建议：<b>① 先只看第 A 部分的全景地图和五条底层逻辑（约 20 分钟）</b>，建立骨架；② 不求记住细节，遇到不懂的词先用附录名词定位；③ 然后直接进入 Part C 的费曼问答，由 AI（我）当严格老师逐题拷问你。哪里答不上来，再回框架里找对应小节补——<b>带着问题读，比通读有效得多</b>。
+</div>
+
+<div class="toc" id="toc">
+  <a href="#partA"><b>Part A 第一步 · 知识框架</b></a>
+  <a href="#a1">A1 领域全景地图（六层）</a>
+  <a href="#a2">A2 六层逐层拆解</a>
+  <a href="#a3">A3 板块之间的关系（5 条主连接线）</a>
+  <a href="#a4">A4 学习路径（依赖顺序）</a>
+  <a href="#a5">A5 本地课程资料 ↔ 权威外部资料对照表</a>
+  <a href="#partB"><b>Part B 第二步 · 底层逻辑与专家思维</b></a>
+  <a href="#b1">五条核心底层逻辑</a>
+  <a href="#b6">B6 专家思维：新技术拆解八问 + AI 使用观 + 流派分歧</a>
+  <a href="#partC"><b>Part C 第三步 · 费曼问答</b></a>
+  <a href="#c1">C1 问答规则</a>
+  <a href="#c2">C2 七站考点路线图</a>
+  <a href="#c3">C3 现在开始：第一问</a>
+  <a href="#appendix"><b>附录 · 权威外部资料清单</b></a>
+</div>
+
+<!-- ================= PART A ================= -->
+<h2 class="part" id="partA">Part A · 第一步：知识框架<small>基于本地 20 场逐字稿 + 8 份课件 + 6 份实验讲义 + 网上权威资料交叉核对</small></h2>
+
+<h3 id="a1">A1 领域全景地图：一个「六层金字塔」</h3>
+<p>这门课的所有内容，可以装进一张从下到上的六层地图。下面这张图是整个领域的骨架，<b>先记住层的顺序和层名，细节全部后面慢慢填</b>：</p>
+
+<div class="fig">
+<svg viewBox="0 0 960 520" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5b6b7c"/>
+    </marker>
+  </defs>
+  <!-- 层6 前沿 -->
+  <rect x="30" y="16" width="900" height="56" rx="9" fill="#f3eff9" stroke="#b79ad6" stroke-width="1.5"/>
+  <text x="52" y="40" font-size="15" font-weight="700" fill="#5a3e8f">层⑥ 前沿与趋势</text>
+  <text x="52" y="60" font-size="12.5" fill="#6d5b8e">三代长读长 · T2T 完整基因组 · 空间组学 · AlphaGenome / AI for Genomics · 虚拟细胞</text>
+  <!-- 层5 统计 -->
+  <rect x="30" y="84" width="900" height="56" rx="9" fill="#fff7e8" stroke="#d9b96e" stroke-width="1.5"/>
+  <text x="52" y="108" font-size="15" font-weight="700" fill="#8a5a00">层⑤ 统计思维（贯穿所有管线的「横切层」）</text>
+  <text x="52" y="128" font-size="12.5" fill="#a07427">抽样 · 概率分布（NB / 泊松 / 正态）· 假设检验 · 多重检验与 FDR · 方差与控制变量</text>
+  <!-- 层4 应用 -->
+  <rect x="30" y="152" width="900" height="104" rx="9" fill="#eef4fb" stroke="#9db8d2" stroke-width="1.5"/>
+  <text x="52" y="176" font-size="15" font-weight="700" fill="#1f4e79">层④ 四大应用管线（一门课的「主干」，各成体系又共用底座）</text>
+  <rect x="52" y="188" width="196" height="56" rx="7" fill="#fff" stroke="#9db8d2"/>
+  <text x="64" y="208" font-size="13" font-weight="700" fill="#1f4e79">A. RNA-seq（bulk）</text>
+  <text x="64" y="226" font-size="11.5" fill="#5b6b7c">比对→定量→差异→富集</text>
+  <rect x="264" y="188" width="196" height="56" rx="7" fill="#fff" stroke="#9db8d2"/>
+  <text x="276" y="208" font-size="13" font-weight="700" fill="#1f4e79">B. scRNA-seq（单细胞）</text>
+  <text x="276" y="226" font-size="11.5" fill="#5b6b7c">UMI→质控→降维→注释</text>
+  <rect x="476" y="188" width="196" height="56" rx="7" fill="#fff" stroke="#9db8d2"/>
+  <text x="488" y="208" font-size="13" font-weight="700" fill="#1f4e79">C. ChIP-seq / Motif（调控）</text>
+  <text x="488" y="226" font-size="11.5" fill="#5b6b7c">peak calling→找调控基因</text>
+  <rect x="688" y="188" width="224" height="56" rx="7" fill="#fff" stroke="#9db8d2"/>
+  <text x="700" y="208" font-size="13" font-weight="700" fill="#1f4e79">D. 变异与 GWAS / GATK（序列）</text>
+  <text x="700" y="226" font-size="11.5" fill="#5b6b7c">常见变异→罕见变异→遗传力</text>
+  <!-- 层3 底座 -->
+  <rect x="30" y="268" width="900" height="56" rx="9" fill="#edf7f1" stroke="#9ec9b0" stroke-width="1.5"/>
+  <text x="52" y="292" font-size="15" font-weight="700" fill="#1e7a4d">层③ 通用分析底座（各管线共用的「地基」）</text>
+  <text x="52" y="312" font-size="12.5" fill="#4d7a63">比对/伪比对（BWA·Bowtie2·HISAT2·STAR·Salmon）→ SAM/BAM → 去重与过滤 → 索引</text>
+  <!-- 层2 格式 -->
+  <rect x="30" y="336" width="900" height="56" rx="9" fill="#e9eff6" stroke="#8aa5c2" stroke-width="1.5"/>
+  <text x="52" y="360" font-size="15" font-weight="700" fill="#16324f">层② 数据格式与下机第一步（所有数据类型通吃）</text>
+  <text x="52" y="380" font-size="12.5" fill="#5b6b7c">FASTQ 四行 · Phred 质量分 · FASTQC 报告 · trimming（trim_galore 等）</text>
+  <!-- 层1 技术 -->
+  <rect x="30" y="404" width="900" height="56" rx="9" fill="#eef4fb" stroke="#8aa5c2" stroke-width="1.5"/>
+  <text x="52" y="428" font-size="15" font-weight="700" fill="#16324f">层① 测序技术本身（一门课的「物理入口」）</text>
+  <text x="52" y="448" font-size="12.5" fill="#5b6b7c">一代 Sanger → 二代 Illumina（边合成边测序）→ 三代 PacBio / Nanopore（单分子）；芯片 Microarray（已退场）</text>
+  <!-- 层0 生物 -->
+  <rect x="30" y="472" width="900" height="42" rx="9" fill="#fdf0f0" stroke="#d99a9a" stroke-width="1.5"/>
+  <text x="52" y="492" font-size="14" font-weight="700" fill="#a03030">层⓪ 生物学地基（没有这层，上面全是黑魔法）</text>
+  <text x="52" y="508" font-size="11.5" fill="#b96a6a">中心法则 · DNA/RNA/蛋白 · 基因结构（外显子/内含子/TSS）· 转录调控（TF→TFBS→Pol II）· 表观遗传（染色质开放与否）</text>
+  <!-- 向上箭头 -->
+  <line x1="480" y1="470" x2="480" y2="36" stroke="#5b6b7c" stroke-width="1.6" marker-end="url(#arr)" opacity="0"/>
+</svg>
+<figcaption>图 A-1：高通量测序领域六层地图。越往上越「应用」，越往下越「地基」；层⑤是横切层，贯穿层④所有管线。</figcaption>
+</div>
+
+<div class="card blue">
+<b>一句话总纲（老师第一节课原话的意思）：</b>这门课要培养的不是「把所有方法跑一遍」，而是<b>「根据生物学问题和数据特征，独立设计并实施分析策略」</b>。地图里每一层，最终都是为这一句话服务的。
+<blockquote class="src">出处：W1-1 课件 P1 + 2026-09-14 逐字稿</blockquote>
+</div>
+
+<h3 id="a2">A2 六层逐层拆解：每层「是什么 · 关键概念 · 课程出处 · 权威资料」</h3>
+
+<h4>层⓪ 生物学地基</h4>
+<div class="card red">
+<p><b>是什么：</b>高中 + 大一课程的集合，但有几个点必须重新拧紧，因为它们直接决定后面所有分析逻辑。</p>
+<ul>
+<li><b>中心法则与 RNA 家族：</b>mRNA（带 polyA 尾，占 1–5%）/ rRNA（占 80–90%，测序的头号捣乱者）/ tRNA / lncRNA / miRNA。老师反复强调：<b>细胞里「不同类型 RNA 的总量和比例」不一样 → 想测谁，就决定用什么富集策略</b>（polyA 富集 vs 去 rRNA vs 小 RNA 富集）。</li>
+<li><b>基因结构：</b>外显子/内含子/UTR/TSS（转录起始位点）。关键心法：谈调控只看 TSS，与基因多长无关。</li>
+<li><b>转录调控：</b>TF（蛋白）→ TFBS（DNA 上的一段短序列！）→ CRM 模块 → 招募共激活因子 → Pol II 起始复合物 → 转录。「投票—唱票—叫来发动机」，没有多余步骤。</li>
+<li><b>表观遗传：</b>定义只有一条——<b>不改变 DNA 序列</b>的可遗传改变。染色质开放/关闭状态决定了 TF 能不能坐上去。</li>
+</ul>
+<p class="kv">课程出处：W1-1、W2、11-02、11-03 课 · 补充材料：Alberts《Molecular Biology of the Cell》第 7 版（NCBI Bookshelf 免费在线）</p>
+</div>
+
+<h4>层① 测序技术本身</h4>
+<div class="card blue">
+<p><b>是什么：</b>把「我想知道序列」这个愿望，变成物理可执行的化学反应。<b>一切技术演进都在回答同一张表里的两个问题：</b>① 怎么区分 A/T/C/G？② 怎么知道顺序？</p>
+<table>
+<tr><th>技术</th><th>年代</th><th>原理一句话</th><th>读长</th><th>优势 / 代价</th></tr>
+<tr><td>一代 Sanger</td><td>1970s</td><td>荧光 ddNTP 终止 + 电泳按长短排序</td><td>长</td><td>准确金标准 / 通量极低（HGP 用它堆了十几年）</td></tr>
+<tr><td>二代 Illumina</td><td>2005–</td><td>桥式扩增成簇 + 边合成边测序（荧光+可逆终止）</td><td>2×150~300bp</td><td>通量高、便宜、准确 / <b>读长短</b>（phasing 与信号衰减）</td></tr>
+<tr><td>三代 PacBio SMRT</td><td>2011–</td><td>ZMW 零模波导 + 实时单分子合成</td><td>10–20 kb (HiFi)</td><td>读长长、能测碱基修饰 / 通量低、单 pass 错误率高（靠循环纠正）</td></tr>
+<tr><td>三代 Nanopore</td><td>2014–</td><td>DNA 过纳米孔扰动电流，直接读</td><td>10⁴–10⁶ bp</td><td>超长、直接测 mC / 单碱基准确率仍偏低</td></tr>
+<tr><td>Microarray 芯片</td><td>1990s</td><td>标记样品 × 固定探针杂交（检测，非测序）</td><td>—</td><td>通量高 / 只能看已知序列、动态范围窄（GWAS 芯片仍在用！）</td></tr>
+</table>
+<p><b>必会推理（考试高频）：</b>平台选择是木桶原理——「读长」和「通量/成本」各是短板。<b>极高重复占比的 de novo 组装 / >10kb 结构变异 / 全长转录本异构体 → 三代；数千个体低成本重测序 / 表达定量 → 二代</b>。题干关键词：「全新物种」「重复序列」「全长」「异构体」→ 三代；「数千个体」「高效低成本」「已知参考」→ 二代。</p>
+<p><b>二代为什么读长短（老师讲了三遍的因果链）：</b>每加一个碱基 → 拍一次照 → 可逆终止基团不掉就「掉队」→ 循环越多掉队越严重 → 信号衰减、质量下降 → 所以干脆截在 150bp。这也解释了 <b>read 越往后质量越差</b>（层②的 Phred 图）。</p>
+<p class="kv">课程出处：W1-1 全部 + 09-14/09-15 逐字稿 · 补充：PacBio/ONT 官方对比博客、Nature Methods 三代综述（见附录）</p>
+</div>
+
+<h4>层② 数据格式与「下机第一步」</h4>
+<div class="card green">
+<p><b>是什么：</b>测序仪吐给你的东西长什么样，以及拿到手永远要做的第一件事。</p>
+<ul>
+<li><b>FASTQ 四行一组：</b>@ID / ATCG 序列 / + / 质量字符串。<b>Phred = −10·log₁₀(错误率) = ASCII−33</b>：Q20→1% 错误率，Q30→0.1%。为什么要减 33？因为 FASTQ 是纯文本、质量值要和序列<b>逐字符对齐且不带分隔符</b>，用 ASCII 码从 33 号字符起排，才能既紧凑又无歧义。</li>
+<li><b>N 是「不确定碱基」</b>：测得太差连机器都猜不出时填 N 占位。</li>
+<li><b>FASTQC 是所有高通量数据的通用体检</b>（老师原话：下机之后第一步，任何 seq 都跑不掉）：Per base quality（末端下滑正常）、Per sequence quality、Per base content（前几位波动多由接头/随机引物引起）、GC content（人类参考 AT 多，理论曲线偏左）、N content、长度分布、<b>Duplication（技术重复=PCR bias 要去；生物学重复要留）</b>、Overrepresented、Adapter。</li>
+<li><b>处理方案三分类：</b>质量差/接头污染 → 删（trim_galore/cutadapt）；Duplication 看成因 → 技术的删到剩 1 条、生物学的保留；整批质量问题 → 分清是「样本的锅」还是「整个 run 的锅」。</li>
+<li><b>修剪的副作用（易错）：</b>动态修剪后各 read 长短不一，末端碱基组成统计基数变小，可能出现「末端不平衡」假象——不是数据变坏了。</li>
+</ul>
+<p class="kv">课程出处：W1-2 + lab1 + 09-15/09-21 逐字稿 · 补充：FASTQC 官网、HBC training 的 QC 章节</p>
+</div>
+
+<h4>层③ 通用分析底座：比对与 SAM/BAM</h4>
+<div class="card amber">
+<p><b>是什么：</b>层④四条管线在「分道扬镳」之前的共同路段——先把每条 read 放回坐标系。</p>
+<table>
+<tr><th>路线</th><th>代表软件</th><th>思想</th><th>适合</th><th>牺牲了什么</th></tr>
+<tr><td>DNA 比对</td><td>BWA、Bowtie2</td><td>BWT 压缩参考基因组</td><td>ChIP-seq、WGS、WES</td><td>与 RNA 剪切无关</td></tr>
+<tr><td>Splice-aware 比对</td><td>HISAT2、STAR</td><td>HISAT2=BWT+层次索引（内存小）；STAR=后缀数组展开（极快但内存 30G+）</td><td>RNA-seq（要跨内含子）</td><td>内存/速度互斥</td></tr>
+<tr><td>伪比对 alignment-free</td><td>Salmon、Kallisto</td><td>k-mer 只判「属于哪个转录本」，不要精确坐标</td><td>只要定量、不找 novel</td><td>拿不到位置→做不了 RSeQC、找不了新转录本/变异</td></tr>
+<tr><td>De novo 组装</td><td>Trinity 等</td><td>无参考，用 reads 互相似性拼转录组</td><td>全新物种</td><td>拼不出基因组（RNA 里没有内含子信息）</td></tr>
+</table>
+<ul>
+<li><b>SAM/BAM 一行 = 一条 read 的完整档案：</b>名字、FLAG（二进制加和压缩多个布尔条件）、参考序列名、起点、MAPQ、CIGAR（<code>6M14N5M</code>=匹配6碱基、跳过14、再匹配3）、mate 信息、序列、质量。SAM 是文本、信息量极大（TCGA 受控数据多因于此），BAM 是其压缩二进制。</li>
+<li><b>排序与索引不改变比对结果</b>，只是让「按区域查询」的工具（RSeQC/IGV）能跑——凡是涉及区域查询都要先 <code>samtools sort + index</code>。</li>
+</ul>
+<p class="kv">课程出处：W2、11-17、lab2、lab6、lab8 · 补充：HBC Intro-to-bulk-RNAseq、samtools 手册、GATK 预处理文档</p>
+</div>
+
+<h4>层④ 四大应用管线（主干）</h4>
+<div class="card blue">
+
+<h4 style="margin-top:2px">管线 A · bulk RNA-seq：从 reads 到生物学结论的完整链条</h4>
+<p>QC（FASTQC+trim）→ 比对（HISAT2/STAR，--dta）→ 比对后 QC（RSeQC：唯一比对率、geneBody 覆盖看降解、inner distance 看片段化、infer_experiment 看链特异性）→ 转录本组装与定量（StringTie：网络流模型；Cufflinks 的「转录本数最少」先验会系统性低估多样性；-e 只定量已知）→ 归一化（RPKM=先除深度后除长度；TPM=先除长度后除<b>分子总数</b>，更贴生物学假设；CPM 只除深度）→ 批次效应（PCA 识别→ComBat 去除，前提是实验记录齐全）→ 差异表达（DESeq2：负二项 Var=μ+αμ²，借「表达相近基因」共享离散度，小样本友好；Wald 检验 β₁=log2FC；多重检验→BH 法 FDR）→ 可视化（火山图/MA 图）→ 聚类（层次 O(n³) 唯一结果；K-means 需定 K、受初始点影响；共识聚类抵抗噪声）→ 功能富集（<b>ORA=杰出名单×超几何检验；GSEA=全体排名×KS 检验</b>；注释库 GO/KEGG/MSigDB 与方法是两个独立模块）。</p>
+<p class="kv">课程出处：W2/W3/W5 + lab2/3/4 + 09-21中→10-13 逐字稿 · 权威对照：HBC Intro-to-bulk-RNAseq、DESeq2 vignette（Love 2014）、StatQuest</p>
+
+<h4>管线 B · scRNA-seq：在 A 的底座上加「细胞维度」</h4>
+<p>技术二选一：<b>Smart-seq2</b>（全长、通量低、能看剪切形式）vs <b>10X 微滴</b>（只测 3′ 端、通量高、Cell Barcode 16nt+UMI 12nt）。CellRanger（内含 STARsolo）：比对→UMI 去重（同 UMI 只留 1，纠错靠图论聚类+Hamming 距离设计）→ UMI 矩阵。质控顺序有讲究：<b>空滴（EmptyDrops）必做 → 环境 RNA 校正（SoupX，推荐）→ 双细胞（scDblFinder/DoubletFinder，模拟人工双细胞，温和质控后做）→ 按 nUMI/nFeature/线粒体比例过滤（必做，心肌细胞线粒体天然高要放宽）</b>。稀疏性/dropout：低捕获率（~10%）但数据仍符合负二项分布，无需过度优化——<b>生物学零值（真不表达、转录爆发）要保留</b>。标准化：LogNormalize（比例+log，类 TPM，适合聚类）vs SCTransform（NB 残差，适合 10X 大数据与跨样本整合）。降维：HVG 筛选（SCTransform 残差最常用）→ PCA（线性降噪）→ UMAP/tSNE（可视化，<b>只为了看，不能用于校正</b>）。聚类：图聚类（Louvain→Leiden）为绝对主流。注释：<b>Marker-based（FindAllMarkers→人工核对，最广泛）vs Reference-based（SingleR/CellTypist 标签转移）</b>——因为「细胞类型」没有像功能注释那样实验锚定的统一定义，纯 RNA 注释 F1 只有 0.47~0.7（CITE-seq 基准）。下游差异分析：<b>细胞不是生物学重复！必须 pseudobulk 按个体求和再 DESeq2（3 vs 3），否则 Wilcoxon 5000 vs 5000 是假阳性灾难</b>。</p>
+<p class="kv">课程出处：W6 + lab5 + 10-19/10-20/10-26/10-27 逐字稿 · 权威对照：Luecken & Theis 2019 + sc-best-practices.org、Seurat 官方 pbmc3k 教程、HBC Intro-to-scRNAseq</p>
+
+<h4>管线 C · ChIP-seq 与 Motif：从「表达」转到「调控」</h4>
+<p>为什么转调控：TFBS 是 DNA 上的短序列（6–20bp），<b>de novo 找 motif</b> 的前提是一组共表达基因（几十~几百个）的上游序列（300–5000bp，以 TSS 为锚）。表征用 <b>PWM 矩阵 + SeqLogo</b>（信息熵越高=位置越关键）；打分 = P(seq|PWM) / P(seq|background)（背景最简 0.25ⁿ）。算法三派：<b>k-mer 枚举</b>（快、全局最优、但不容错、给不出 PWM）<b>EM/MEME</b>（扫完全部再更新一次矩阵，慢）<b>Gibbs/HOMER</b>（抽一条算完就更新，更快）；两者都受初始矩阵影响、易陷局部最优。局限性：<b>细菌很好、低等真核还行、高等真核基本不行</b>（基因间区太长）→ 出路：in vitro 遍历、跨物种保守性（PhastCons）、module 视角、金标准 <b>ChIP-seq</b>。ChIP-seq 流程：交联→超声打断→抗体 IP→解交联→测 <b>DNA</b>（不是 RNA！）→ BWA/Bowtie2（MAPQ 过滤）→ 去重（几乎不容忍 duplicate）→ <b>MACS 泊松 peak calling</b>（λ 取 max(全基因组背景, input, 局部 1k/5k/10k)，无 input 时用局部背景）→ FDR 卡峰 → QC（FRiP：TF 2–3%、组蛋白修饰 10–15%）→ 找调控基因（位置排序 × 敲除后表达排序 相乘）→ 峰≠调控（坐着不干活的比例很大）。ChIP 特有：单端历史数据的双峰问题、Input 对照（区分开放染色质假信号）、global change 时需 spike-in。</p>
+<p class="kv">课程出处：W8 + lab6 + 11-02/11-03 逐字稿 · 权威对照：HBC ChIP-seq 教程、MACS2 文档、MEME-suite、HOMER</p>
+
+<h4>管线 D · 变异与 GWAS/GATK：回归测序的「初心」——测序列、找变异</h4>
+<p>两大基石：<b>常见疾病-常见变异假说</b>（MAF>1%，单效应 OR<1.5，叠加环境）+ <b>连锁不平衡 LD</b>（D→D′→r²，r²>0.8 强连锁；LD 使「测一小撮 tag SNP 就能代表全基因组」成为可能）。GWAS 流程（PLINK/PLINK2）：QC（MAF/缺失/HWE/杂合度/亲缘 IBD/ancestry）→ <b>PCA 分层控制（不同 ancestry 混样会造出 p=6.5×10⁻⁸ 的纯假阳性！）</b>→ logistic/GLM+Firth 关联 → 曼哈顿图+QQ 图（λ<1.05）→ 5×10⁻⁸（0.05/10⁶ 独立检验）→ replication（Winner's Curse）→ fine mapping → post-GWAS（eQTL/colocalization/PRS）。罕见变异走测序：<b>WES（~2% 基因组区域、性价比高但捕获偏倚）vs WGS（均匀覆盖、可看 SV）</b>；GATK 全流程：fastq → <b>BWA-MEM</b>（种子延伸+软剪切）→ sort → <b>MarkDuplicates（6 条 read 支持≠6 条独立证据，只算 1 条！标记而非删除）</b>→（Indel 区域局部重比对，GATK4 已并入）→ <b>BQSR 碱基质量重校正</b>（机器报告质量≠实际质量）→ HaplotypeCaller（GVCF/joint calling 才有统计力）→ VCF → IGV 人工回溯（somatic/germline、SNP/InDel/SV/CNV 分类）→ 结果必须 Sanger/qPCR 验证。遗传力：广义 H²=VG/VP；狭义 h²=VA/VP（GCTA/杨剑）；<b>missing heritability</b>（家系法高估+环境互作+罕见变异+SV+表型测量）。</p>
+<p class="kv">课程出处：W9 + 11-09/11-10/11-16/11-17 逐字稿 + lab7（旧 GWAS）/lab8（新 GATK）· 权威对照：GATK Best Practices、Cloufield GWASTutorial（<b>正是作业 9 指定教程</b>）、Tam 2019 NRG、Manolio 2009 Science</p>
+</div>
+
+<h4>层⑤ 统计思维（横切层）</h4>
+<div class="card amber">
+<p><b>是什么：</b>不是一门独立章节，而是每条管线最后都撞上的同一堵墙。四个核心件：</p>
+<ul>
+<li><b>分布：</b>bulk RNA-seq count → 负二项（泊松是 α=0 特例）；ChIP 信号 → 泊松（方差≈均值，随机落 read 就够）；scRNA → 仍是 NB（零膨胀未观测到）；GWAS 关联 → χ²/逻辑回归。</li>
+<li><b>比较的是分布不是数值：</b>「case 3 个重复 vs control 3 个重复」各建一个 NB 分布，比两个分布是否同源。p 值的意义完全建立在「分布」上。</li>
+<li><b>多重检验：</b>2 万基因一起检验，p<0.05 直接卡的错误率高达 18.4%（课程例题：4500 非差异基因均匀分布 ×225 ÷ 1000 真差异）→ BH 法：排名越靠前阈值越严，FDR/Q value/adj-p 三名同义。</li>
+<li><b>控制变量：</b>生物学重复=估计组内自然波动；组内一致、组间平衡；批次=系统性定向偏差，靠记录+PCA 识别、ComBat 去除；<b>分析永远救不回实验设计的致命缺陷</b>。</li>
+</ul>
+<p class="kv">补充：StatQuest（Josh Starmer）把上面每一件都配了 10 分钟动画课；Irizarry 的 HarvardX PH525 系列把统计+基因组学串成完整免费课程。</p>
+</div>
+
+<h4>层⑥ 前沿与趋势（考试少考，面试加分）</h4>
+<div class="card purple">
+<ul>
+<li><b>长读长与完整基因组：</b>PacBio HiFi（15–25kb、Q30+、Revio 提通量）、ONT 超长直读（含碱基修饰）；<b>T2T-CHM13</b>（2022 Science）补齐 GRCh38 缺口 ~2 亿 bp——「参考基因组」本身仍在进化。</li>
+<li><b>空间组学：</b>单细胞丢了「细胞在哪」的信息 → Visium/MERFISH 等把表达谱贴回空间坐标（Bressan 2023《The dawn of spatial omics》）。</li>
+<li><b>AI for Genomics：</b>AlphaGenome（DeepMind，2025）：单碱基分辨率预测非编码区变异的功能效应——恰好回应李金老师课上「非编码 SNP 起转录调控作用，这是 AlphaGenome 所预测的」。虚拟细胞/大模型是细胞层面不确定性的下一代解法（老师原话方向）。</li>
+<li><b>数据库基础设施：</b>ENCODE、GTEx、TCGA、GWAS Catalog、dbSNP（1.17 billion records）——做联合分析的「公共弹药库」。</li>
+</ul>
+</div>
+
+<h3 id="a3">A3 板块之间的关系：5 条主连接线</h3>
+<p>孤立地记六层没有意义，层与层之间的「因果关系」才是框架。以下 5 条线把整门课串成一张网：</p>
+<div class="card blue">
+<p><b>线 1（自下而上）· 生物学问题决定数据类型。</b>想看表达 → RNA-seq；想看表达+细胞差异 → scRNA；想看调控（谁管谁）→ ChIP-seq + motif；想看序列本身变了什么 → WGS/WES/GWAS。<b>中心法则本身就是选管线的决策树。</b>（层⓪→④）</p>
+<p><b>线 2（技术→数据）· 技术特性决定数据缺陷，数据缺陷决定质控与分析策略。</b>读长短 → 转录本拼接成为难题 → StringTie 的网络流模型 / 三代全长直读；PCR 扩增 → duplicate / 需要 UMI；RNA 易降解（5′→3′）→ geneBody coverage 检查 3′ 偏移；打断是随机的 → 覆盖应均匀；染色质松紧不均 → 必须 Input 对照扣除背景。</p>
+<p><b>线 3（横向共用）· 层②③是所有管线共享的「快车道」。</b>任何 seq 下机第一步都是 FASTQC+trimming（老师反复强调）；比对/SAM/BAM 这一底座 RNA-seq、ChIP-seq、WGS 三家共用，只有「是否 splice-aware」和「下游怎么数」不同。</p>
+<p><b>线 4（层⑤横切）· 每条管线的最后一公里都是同一场统计考试。</b>RNA 差异分析比 NB 分布、ChIP peak calling 比泊松、GWAS 比卡方/逻辑回归、富集分析比超几何/KS——全都收敛到「两个分布的比较 + 多重检验校正 + 控制变量」。</p>
+<p><b>线 5（分辨率阶梯）· 分辨率决定结论，且「找到≠发挥作用」。</b>bulk → cell type → 亚群 → 个体（pseudobulk）；DNA 有 motif/peak ≠ TF 在干活 → 要结合敲除后表达变化；找到差异基因 ≠ 有功能富集（信号弱、注释未完善、批次假象都有可能）。</p>
+</div>
+
+<h3 id="a4">A4 学习路径：按依赖关系走，别跳步</h3>
+<div class="fig">
+<svg viewBox="0 0 960 300" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f4e79"/></marker></defs>
+  <rect x="20" y="30" width="150" height="64" rx="8" fill="#fdf0f0" stroke="#d99a9a"/>
+  <text x="34" y="55" font-size="13" font-weight="700" fill="#a03030">站1 · 技术地基</text>
+  <text x="34" y="76" font-size="11" fill="#8a5050">检测vs测序 · 三代平台</text>
+  <rect x="210" y="30" width="150" height="64" rx="8" fill="#e9eff6" stroke="#8aa5c2"/>
+  <text x="224" y="55" font-size="13" font-weight="700" fill="#16324f">站2 · FASTQ与QC</text>
+  <text x="224" y="76" font-size="11" fill="#5b6b7c">Phred · FASTQC · trim</text>
+  <rect x="400" y="30" width="150" height="64" rx="8" fill="#edf7f1" stroke="#9ec9b0"/>
+  <text x="414" y="55" font-size="13" font-weight="700" fill="#1e7a4d">站3 · 比对与BAM</text>
+  <text x="414" y="76" font-size="11" fill="#4d7a63">三路线 · SAM/FLAG/CIGAR</text>
+  <rect x="20" y="150" width="265" height="90" rx="8" fill="#eef4fb" stroke="#9db8d2"/>
+  <text x="34" y="175" font-size="13" font-weight="700" fill="#1f4e79">站4 · RNA-seq 全线</text>
+  <text x="34" y="196" font-size="11" fill="#5b6b7c">定量·归一化·批次·DESeq2·FDR</text>
+  <text x="34" y="216" font-size="11" fill="#5b6b7c">聚类·ORA/GSEA</text>
+  <rect x="305" y="150" width="220" height="90" rx="8" fill="#eef4fb" stroke="#9db8d2"/>
+  <text x="319" y="175" font-size="13" font-weight="700" fill="#1f4e79">站5 · scRNA-seq</text>
+  <text x="319" y="196" font-size="11" fill="#5b6b7c">BC/UMI · 质控顺序 · 稀疏性</text>
+  <text x="319" y="216" font-size="11" fill="#5b6b7c">降维·图聚类·注释·pseudobulk</text>
+  <rect x="545" y="150" width="180" height="90" rx="8" fill="#fff7e8" stroke="#d9b96e"/>
+  <text x="559" y="175" font-size="13" font-weight="700" fill="#8a5a00">站6 · ChIP与Motif</text>
+  <text x="559" y="196" font-size="11" fill="#a07427">PWM·EM/Gibbs·MACS·FRiP</text>
+  <text x="559" y="216" font-size="11" fill="#a07427">Input对照·调控基因</text>
+  <rect x="745" y="150" width="195" height="90" rx="8" fill="#f3eff9" stroke="#b79ad6"/>
+  <text x="759" y="175" font-size="13" font-weight="700" fill="#5a3e8f">站7 · 变异与GWAS</text>
+  <text x="759" y="196" font-size="11" fill="#7d68a0">LD·PCA分层·PLINK·GATK</text>
+  <text x="759" y="216" font-size="11" fill="#7d68a0">遗传力·missing h²</text>
+  <line x1="170" y1="62" x2="210" y2="62" stroke="#1f4e79" stroke-width="2" marker-end="url(#arr2)"/>
+  <line x1="360" y1="62" x2="400" y2="62" stroke="#1f4e79" stroke-width="2" marker-end="url(#arr2)"/>
+  <path d="M 475 94 C 475 120, 155 120, 152 150" fill="none" stroke="#1f4e79" stroke-width="2" marker-end="url(#arr2)"/>
+  <line x1="285" y1="195" x2="305" y2="195" stroke="#1f4e79" stroke-width="2" marker-end="url(#arr2)"/>
+  <line x1="525" y1="195" x2="545" y2="195" stroke="#1f4e79" stroke-width="2" marker-end="url(#arr2)"/>
+  <line x1="725" y1="195" x2="745" y2="195" stroke="#1f4e79" stroke-width="2" marker-end="url(#arr2)"/>
+  <text x="480" y="135" font-size="12" fill="#5b6b7c">站1–3 是所有后续站的前置</text>
+</svg>
+<figcaption>图 A-2：七站学习路径。站 1–3 是硬前置；站 4–7 相对独立，但统计思维（层⑤）贯穿每一站。</figcaption>
+</div>
+<ul>
+<li><b>每站的过关标准（费曼问答就用它）：</b>能用大白话向别人讲清这一站「解决什么问题、关键步骤的因果、两个常见坑」，而不是背命令。</li>
+<li><b>时间建议（总 7 站）：</b>站 1–2 一天；站 3 半天；站 4 两天（最重）；站 5 一天半；站 6 一天；站 7 一天半。配合已有资料：《零基础教学讲义_详细版》当正文，《期末复习指南_v2》的 121 题当检测试卷。</li>
+</ul>
+
+<h3 id="a5">A5 本地课程资料 ↔ 权威外部资料对照表</h3>
+<p>按教程要求，「喂给 AI 的资料」分两路：本地课程资料（课堂原话、考点、题库）+ 网上权威资料（国际公认的最佳实践、经典综述、前沿动态）。两边互相印证，冲突时以课程老师口径为准（考试按老师口径），拓展时以权威资料为准。</p>
+<table>
+<tr><th style="width:26%">课程模块</th><th style="width:34%">本地资料（工作区）</th><th style="width:40%">对应权威外部资料（详见附录链接）</th></tr>
+<tr><td>测序技术总论</td><td>W1-1 课件 + 09-14/09-15 逐字稿</td><td>Pevsner《Bioinformatics and Functional Genomics》第 2 章；PacBio/ONT 官方技术对比</td></tr>
+<tr><td>FASTQ/FASTQC</td><td>W1-2 + lab1</td><td>FASTQC 官方文档；HBC training QC 章节</td></tr>
+<tr><td>bulk RNA-seq 全线</td><td>W2/W3/W5 + lab2/3/4</td><td><b>HBC Intro-to-bulk-RNAseq</b>（课件里刘小乐图表的出处体系）；DESeq2 官方 vignette；Costa-Silva 2017 工具比较综述</td></tr>
+<tr><td>scRNA-seq</td><td>W6 + lab5</td><td><b>Luecken &amp; Theis 2019 教程 + sc-best-practices.org 持续更新书</b>；Seurat 官方 pbmc3k 教程；10X 官方 best practices</td></tr>
+<tr><td>ChIP-seq / Motif</td><td>W8 + lab6</td><td>Park 2009 NRG（课件引用的经典图源）；MACS3 文档；MEME-suite/HOMER 官方教程</td></tr>
+<tr><td>GWAS / PLINK</td><td>W9 + 11-09/11-10 + lab7</td><td><b>Cloufield GWASTutorial（作业指定教程）</b>；MareesAT 经典 QC 教程；Tam 2019 NRG 综述；GWAS Catalog</td></tr>
+<tr><td>GATK 变异检测</td><td>11-16/11-17 + lab8 报告</td><td><b>GATK 官方 Best Practices（Germline short variant discovery）</b>；Picard 工具文档；IGV 官方教程</td></tr>
+<tr><td>遗传力与 missing heritability</td><td>11-16 逐字稿</td><td>Manolio 2009 Science（开山之作）；GCTA（杨剑）文档</td></tr>
+<tr><td>统计思维</td><td>散布全部课件</td><td><b>StatQuest 视频系列</b>；HarvardX PH525（Irizarry，免费教材 PDF）</td></tr>
+<tr><td>前沿方向</td><td>老师口头提及（虚拟细胞等）</td><td>T2T-CHM13（Science 2022）；空间组学综述；AlphaGenome（DeepMind 2025）</td></tr>
+</table>
+
+<!-- ================= PART B ================= -->
+<h2 class="part" id="partB">Part B · 第二步：底层逻辑与专家思维<small>教程要求：输出该领域最核心的 5 条底层逻辑 + 专家的思考方式</small></h2>
+
+<p id="b1" style="color:var(--muted)">每条逻辑按固定结构展开：<b>一句话 → 它解决什么问题 → 大白话展开 → 课程里的例证 → 领域权威的印证 → 一句自测话</b>。检验你是否真正掌握底层逻辑的标准：能把每条逻辑用「自测话」的句式讲给完全不懂的人听。</p>
+
+<div class="logic">
+
+<div class="card" style="margin-top:30px">
+<h4 style="margin-top:0">一切皆「带质量的计数」</h4>
+<p><b>一句话：</b>高通量测序的全部魔法，是把生物过程翻译成「数数」，并且给每一次数数都贴上质量标签。</p>
+<p><b>解决什么问题：</b>一个样本里有几十亿个分子，不可能逐个验证真伪。要让下游敢用这个数据，必须同时回答「有多少」和「这个数可信吗」。</p>
+<p><b>大白话展开：</b>read count 是数数（表达量、peak 强度、variant 深度、UMI 个数，全是计数）；Phred/MAPQ/Q30/覆盖度是质量标签。二代测序为了能「数」，把连续的生物过程切成离散事件：拍照一次数一个碱基。正因为是计数，<b>所有下游分析本质都是统计抽样问题</b>——低表达基因测到少是抽样波动，深度不够误差就大。</p>
+<p><b>课程例证：</b>Phred=−10log₁₀(E) 的推导；UMI 的意义（6 条相同 read 只是 1 条独立证据）；ChIP 只看唯一比对率；「50M reads 差异表达才可靠」是抽样量与检出率的权衡。</p>
+<p><b>权威印证：</b>FASTQ 是所有平台的原始格式（质量随序列走）；GATK 文档第一课讲的就是 quality score；SCTransform 本质是「用 NB 模型重新解释计数」。</p>
+<p class="score"><span>自测：能否向同学解释「为什么 RNA-seq 给的是 count 而 ChIP-seq 只看唯一比对率」？——两者都是计数，但 ChIP 一个位置一个细胞只有 ~2 拷贝，多重比对无法定来源。</span></p>
+</div>
+
+<div class="card">
+<h4 style="margin-top:0">比对 = 把数据放回统一的坐标系</h4>
+<p><b>一句话：</b>孤立的 read 没有意义，一切分析的起点是给每条 read 发一个「门牌号」，参考基因组就是全领域统一的门牌系统。</p>
+<p><b>解决什么问题：</b>几十亿条 150bp 短序列散落无序；没有坐标就没有「基因 A 在 case 高、control 低」这种可比的说法。</p>
+<p><b>大白话展开：</b>拼图有盒盖（参考基因组，由多人共识拼成、非某一个人）；比对就是拿碎片找位置。三条路线是「信息 vs 代价」的交换：DNA 比对（BWT 压缩，又快又省内存）、splice-aware（RNA 会跨内含子，所以要层次索引或后缀数组）、伪比对（只要知道「属于哪个转录本」，连门牌号都不要，速度起飞但永远找不到 novel、做不了位置类 QC）。</p>
+<p><b>课程例证：</b>「SAM 文件一行是一条 read」——名字/位置/MAPQ/CIGAR/序列/质量全在一行，所以信息量巨大到 TCGA 要受控；IGV 回溯验证变异是「回到坐标系看原始证据」； Chr21 单独比对时唯一比对率虚高——坐标系缩了，结论就不能直接外推。</p>
+<p><b>权威印证：</b>HBC/GATK 所有流程第一步都是 align；BWT 是教科书级的「压缩换速度」案例；T2T 计划说明「坐标系本身还在持续升级」。</p>
+<p class="score"><span>自测：伪比对为什么快？它放弃了什么？——放弃精确坐标（只判从属），代价是无法看结构/变异/位置型 QC。</span></p>
+</div>
+
+<div class="card">
+<h4 style="margin-top:0">比较的是分布，不是数值</h4>
+<p><b>一句话：</b>生物学数据永远有波动，所以任何「A 比 B 高/低」的结论，都必须建立在「两个分布的比较」之上，而不是两个数。</p>
+<p><b>解决什么问题：</b>case 里某基因 read count 100、control 200——降了一半？可能只是抽样波动或个体差异。没有分布就没有显著性，没有显著性就没有结论。</p>
+<p><b>大白话展开：</b>用生物学重复给每个基因「重建」它在两种状态下的分布（NB 分布：Var=μ+αμ²，容忍方差大于均值的过度离散）；重复少时借「表达量相近的基因」共享离散度估计。检验多了（2 万基因）→ 单个 p 值会骗人（例题 18.4%）→ BH 法控 FDR，排名越靠前要求越严。不同数据形态选不同检验：计数类 NB（DESeq2）、无分布假设用非参（Wilcoxon）、ChIP 落 read 用泊松。</p>
+<p><b>课程例证：</b>p 值直方图（真差异堆在 0 附近、无差异均匀分布）的叠加图讲了两遍；scRNA 里 one-vs-others 混合多种细胞类型 → 用 Wilcoxon 非参；人群样本遗传背景太散 → NB 前提动摇 → 建议非参。</p>
+<p><b>权威印证：</b>DESeq2 vignette（负二项 GLM + Wald 检验）是这条逻辑的完整书面版；StatQuest 有配套动画。</p>
+<p class="score"><span>自测：为什么「p<0.05」在 2 万基因面前不够用？——非差异基因多且 p 值均匀分布，无论卡在哪都会混入固定比例假阳性。</span></p>
+</div>
+
+<div class="card">
+<h4 style="margin-top:0">实验设计先于一切分析</h4>
+<p><b>一句话：</b>批次效应和假阳性往往「算法救不回」——能控制变量要靠实验设计，分析只是把设计好的变量公平地比出来。</p>
+<p><b>解决什么问题：</b>观测值 = 真实生物学差异 + 技术误差 + 系统偏差（批次）。如果批次和分组完全纠缠，任何校正都无从下手。</p>
+<p><b>大白话展开：</b>三层防线：① 设计层——控制一切能控制的非目标变量、case/control 同批处理、完整记录批次信息（谁做的、哪台机器、哪天）；② 识别层——PCA 上样本是否按批次聚（需要实验记录才能下结论）；③ 校正层——ComBat 等保留生物变异去除批次。缺了 ①，② ③ 都是空谈。单细胞里「细胞≠生物学重复」是同一逻辑的延伸，所以有 pseudobulk。</p>
+<p><b>课程例证：</b>「case 周一建库、control 周二建库」致命缺陷题——批次与分组完全混淆，<b>无解，只能重做</b>；小鼠怕男操作员的气味都算批次；GWAS 按 ancestry 分层，混样造出 p=6.5×10⁻⁸ 假阳性；ChIP 无 Input 对照时假阳性无法区分。</p>
+<p><b>权威印证：</b>GWAS 教程第一课全是 QC 与分层；sc-best-practices 用整章讲批次整合（Harmony/BBKNN）。</p>
+<p class="score"><span>自测：为什么去批次前必须先做归一化？——先让样本在同一把尺子下可比，才谈得上识别和扣除系统性偏差。</span></p>
+</div>
+
+<div class="card">
+<h4 style="margin-top:0">分辨率决定你看见什么；找到了 ≠ 在起作用</h4>
+<p><b>一句话：</b>平均会掩盖稀有而关键的东西；证据的存在不等于功能的发生——每个结论都要检查自己的「分辨率」和「因果距离」。</p>
+<p><b>解决什么问题：</b>bulk 测序把组织打碎取平均，稀有细胞类型的决定性变化被稀释；同样，TF 坐上了结合位点（peak 存在）不等于调控了基因（表达真变了）。</p>
+<p><b>大白话展开：</b>把「两个班成绩差异」问题拆到「老师 vs 学生」这个分辨率，才能定位根源——单细胞把 bulk 的平均值打开成分辨率更高的画布；但分辨率每提一级（亚群），feature、QC、聚类全部要重做，因为「区分老师学生的特征」和「区分好老师差老师的特征」根本不是同一批。因果链同理：peak→motif→邻近基因→表达改变→功能富集，每一步都可能断开，分析的任务就是逐级验证。</p>
+<p><b>课程例证：</b>心脏组织案例三连问（全组织→成纤维细胞→亚群，每层重跑流程）；「找到 peak≠调控」要结合 TF 敲除后的表达变化；ORA 找不到富集 → 用 GSEA 看全体排名；WES 平均覆盖达标但局部覆盖差 → 假阴性藏在「平均」里。</p>
+<p><b>权威印证：</b>Luecken &amp; Theis 通篇围绕「分析分辨率的选择」；空间组学的诞生动机就是「单细胞丢掉了空间这一层分辨率」。</p>
+<p class="score"><span>自测：为什么单细胞差异分析要 pseudobulk？——把比较的分辨率从「细胞」升回「个体」，方差才反映真实的生物学波动。</span></p>
+</div>
+
+</div>
+
+<h3 id="b6">B6 专家思维：怎么像专家一样处理一个陌生问题</h3>
+
+<div class="card green">
+<h4 style="margin-top:0">① 陌生技术的拆解八问（老师用 RIP-seq 例题示范的标准套路）</h4>
+<ol>
+<li><b>测的是什么分子？</b>（RNA/DNA？哪类 RNA？）——决定富集与管线分支</li>
+<li><b>有参考吗？</b>（有基因组/注释 → 比对系；全无 → de novo）</li>
+<li><b>要找 novel 吗？</b>（要 → 必须基因组比对+StringTie，伪比对出局）</li>
+<li><b>要看差异吗？重复几个？</b>（≥3 生物学重复才有 DESeq2 的意义；人的样本考虑非参）</li>
+<li><b>组间可比吗？</b>（批次信息齐不齐、归一化该除长度还是只除深度）</li>
+<li><b>分布是什么？</b>（count→NB；落 read→泊松；混群→非参）</li>
+<li><b>多重检验了吗？</b>（FDR 用在哪一步卡）</li>
+<li><b>最后落到什么功能？</b>（差异基因→富集/注释/调控关系——数据解释闭环）</li>
+</ol>
+<p class="kv">这套八问对 RNA-seq、ChIP-seq、WES、甚至没见过的 RIP-seq/CLIP-seq 通用——考试的主观题（新技术服务于 case-control 差异分析）就是按这个骨架给分的。</p>
+</div>
+
+<div class="card purple">
+<h4 style="margin-top:0">② 老师反复灌输的「AI 使用观」（这门课的特色，也是你 AI 学习法的理论基础）</h4>
+<ul>
+<li><b>AI 是「场内的、没有主心骨的」：</b>你给什么信息它就生成什么方案，决策点永远在你——你必须知道流程的关键决策点，才能「精准描述数据特征，引导 AI 生成适用的方案」。</li>
+<li><b>AI 生成的代码要审查：</b>隐蔽错误（某步没归一化、参数不适配数据）只能靠你基于实验原理和逻辑去核对，「从执行结果的异常倒推代码的参数或逻辑问题」。</li>
+<li><b>AI 回答的截图会被打回：</b>作业要求用自己的话总结（防懒惰），这也是费曼学习法在课程里的官方版本。</li>
+</ul>
+<blockquote class="src">出处：W1-1 课件「课程重点」三强化 + 09-14/10-13/10-20 逐字稿多处</blockquote>
+</div>
+
+<div class="card amber">
+<h4 style="margin-top:0">③ 领域里的代表性观点与流派分歧（专家思维=知道每件事都有为什么）</h4>
+<table>
+<tr><th style="width:22%">分歧点</th><th style="width:26%">派别 A</th><th style="width:26%">派别 B</th><th style="width:26%">怎么选（专家判断）</th></tr>
+<tr><td>二代 vs 三代</td><td>通量/成本/准确率（Illumina 系）</td><td>读长/直接修饰/复杂区域（PacBio·ONT 系）</td><td>木桶原理按短板选；常见做法是长短读长混合组装</td></tr>
+<tr><td>比对 vs 伪比对</td><td>HISAT2/STAR：要坐标、可找 novel、可做 RSeQC</td><td>Salmon/Kallisto：只要定量，快且省资源</td><td>由分析目标定：找新转录本/变异→必须比对；纯定量→伪比对不亏（benchmark 一致性很高）</td></tr>
+<tr><td>差异表达工具</td><td>DESeq2/edgeR（NB，小样本友好，benchmark 最优）</td><td>limma+voom（线性模型，大样本）；人群样本→非参 Wilcoxon</td><td>模式生物/cell line→DESeq2；人群（遗传背景散）→NB 前提动摇，非参更稳</td></tr>
+<tr><td>富集方法</td><td>ORA：杰出名单×超几何（要卡阈值）</td><td>GSEA：全体排名×KS（无需阈值、能抓「一致性微弱但协调」的信号）</td><td>从研究对象出发：已有干净 list→ORA；信号弱/亚群混扰→GSEA；两者可并用互证</td></tr>
+<tr><td>单细胞注释</td><td>Marker-based：FindAllMarkers+人工核对（主流、可控）</td><td>Reference-based：SingleR/CellTypist 标签转移（快、可扩展）</td><td>细胞类型无实验锚定的统一定义→纯 RNA 注释 F1 只有 0.47~0.7，两者都要、最后人工校验</td></tr>
+<tr><td>sc 差异分析</td><td>细胞级 Wilcoxon（每个细胞当样本）</td><td>pseudobulk（按个体求和再 DESeq2）</td><td>组间比较必须 pseudobulk（细胞不是生物学重复）；细胞级检验只用于注释等场景</td></tr>
+<tr><td>ChIP 全局变化的定量</td><td>Spike-in 外源对照（绝对定量金标准）</td><td>算法校正/收紧两头标准（没加 spike-in 的补救）</td><td>有 global change 先看实验有没有 spike-in；算法校正当极端变化时会失灵</td></tr>
+<tr><td>遗传力去哪了</td><td>GWAS 还没找到的 missing heritability（Manolio 2009）</td><td>家系法高估（共享环境）+GxG/GxE 互作（杨剑 2017 模拟）</td><td>两股都有：用 SNP-based h²（GCTA）+ 罕见变异/SV/表型测量改进逐项排查</td></tr>
+</table>
+</div>
+
+<!-- ================= PART C ================= -->
+<h2 class="part" id="partC">Part C · 第三步：AI 反向提问（费曼学习法）<small>教程原文：让 AI 扮演严格的老师，每次只提一个问题，根据回答判断薄弱点，针对薄弱点继续提问，直到完全掌握</small></h2>
+
+<h3 id="c1">C1 问答规则（已生效，从下一轮对话开始执行）</h3>
+<div class="card">
+<ol>
+<li><b>一次只问一个问题。</b>我会把它放进 <code class="mono">【费曼第 N 问】</code>框里，并标注它所属的「站点」和「难度」。</li>
+<li><b>你用大白话回答</b>（3–8 句即可，允许打比方、允许画字符图），不要背书、不要抄课件原文——<b>讲不出来才是真实的薄弱点</b>。回答可以短，但必须是你自己的话。</li>
+<li><b>我给评级：</b>🅰 完全掌握（因果链完整、无概念错误）→ 换下一问；🅱 大体对但缺关键点 → 我先补关键点，再追问一个变式；🅲 有概念性错误 → 我先纠正错误，然后<b>同一知识点换角度再问</b>，直到你能讲对。</li>
+<li><b>随时可用两个口令：</b>「<b>讲一下</b>」= 切换到讲解模式（我直接给你讲透该知识点，配合《零基础教学讲义_详细版》对应章节）；「<b>继续问</b>」= 回到问答模式。</li>
+<li><b>错题本机制：</b>每次回答后我会把你的 🅱/🅲 点记入《费曼问答记录.md》，每次开新对话时我先把你的历史薄弱点翻出来「先补后问」。</li>
+</ol>
+</div>
+
+<h3 id="c2">C2 七站考点路线图（问答将按此推进，题目一半来自老师课堂提问与 121 题题库，一半是变式）</h3>
+<table>
+<tr><th style="width:8%">站</th><th style="width:24%">主题</th><th style="width:44%">核心考点（必须能讲出来）</th><th style="width:24%">已知的坑</th></tr>
+<tr><td>1</td><td>检测 vs 测序 · 三代平台</td><td>检测回答「有没有」、测序回答「是什么」；二代读长短的因果链；平台选择的木桶推理</td><td>PacBio 属三代（你的错题 1-15）；「极高重复比例」关键词</td></tr>
+<tr><td>2</td><td>FASTQ 与 FASTQC</td><td>四行结构、Phred 与 ASCII−33 的原因、末端质量下滑原因、各类报告图的判读与处理三分法</td><td>接头比例低≠不用处理（错题 2-x）；修剪后末端不平衡是统计假象</td></tr>
+<tr><td>3</td><td>比对与 SAM/BAM</td><td>三条比对路线的取舍；splice-aware 为什么必须；SAM 关键列与 FLAG/CIGAR；唯一比对率怎么解读</td><td>比对率要结合参考范围解读；chr21 单独比对率虚高</td></tr>
+<tr><td>4</td><td>RNA-seq 全线</td><td>富集策略由 RNA 类型决定；RSeQC 五指标；StringTie -e；RPKM/TPM/CPM 假设差异；NB 分布与 FDR；ORA vs GSEA；生物学重复设计</td><td>RNA 降解是 3′ 富集（你的错题 3-3）；技术重复≠生物学重复；上下调必须分开富集</td></tr>
+<tr><td>5</td><td>scRNA-seq</td><td>Cell Barcode vs UMI 的分工；质控顺序（空滴→环境 RNA→双细胞→过滤）；稀疏性两大来源；LogNormalize vs SCTransform；图聚类；注释两策略与组织匹配；pseudobulk</td><td>UMAP 只能可视化不能校正数据；线粒体阈值看组织类型</td></tr>
+<tr><td>6</td><td>ChIP 与 Motif</td><td>TFBS/PWM/SeqLogo；EM vs Gibbs 一句话区别；de novo 的适用边界；ChIP 实验流程与 Input 对照；MACS 泊松模型；FRiP 量级；峰≠调控</td><td>ChIP 测的是 DNA 不是 RNA；单端历史数据的双峰问题</td></tr>
+<tr><td>7</td><td>变异与 GWAS/GATK</td><td>两大基石（CD-CV + LD，D′/r²）；PLINK QC 与 PCA 分层；5×10⁻⁸ 的来历；曼哈顿/QQ/λ；GATK 全流程每步「为什么」；germline vs somatic；广义/狭义遗传力与 missing heritability</td><td>MarkDuplicates 是标记不是删除；不同 genome build 位置不可比</td></tr>
+</table>
+
+<h3 id="c3">C3 现在开始：第一问</h3>
+<div class="qa">
+<p class="q">【费曼第 1 问】（站点 1 · 技术地基 · 难度 ★）</p>
+<p>用你自己的大白话回答（不要背课件）：<b>「检测」和「测序」最本质的区别是什么？为什么芯片（Microarray）永远不可能发现一条未知的序列？请把这两个回答背后的「同一个根源」讲出来。</b></p>
+<p class="small">提示：可以从「我先知不知道我要找什么」这个角度想。答完我会评级并追问。</p>
+</div>
+
+<!-- ================= APPENDIX ================= -->
+<h2 class="part" id="appendix">附录 · 权威外部资料清单（均已在线核对，点击即达）</h2>
+<p class="small">分四类：<b>① 教材与课程（打地基）② 官方最佳实践教程（对齐课程软件）③ 经典综述与里程碑文献（懂为什么）④ 前沿动态（看方向）</b>。带 ⭐ 的是「与课程直接对应、优先看」的资源。</p>
+
+<h3>① 教材与课程</h3>
+<table>
+<tr><th style="width:30%">资源</th><th style="width:44%">定位</th><th style="width:26%">怎么用</th></tr>
+<tr><td><a href="https://www.ncbi.nlm.nih.gov/books/NBK26821/" target="_blank">Alberts《Molecular Biology of the Cell》第 7 版（NCBI 免费在线）</a></td><td>分子生物学权威教材：中心法则、基因结构、转录调控的最终出处</td><td>当字典查，别通读</td></tr>
+<tr><td><a href="https://bioinfbook.org/" target="_blank">Pevsner《Bioinformatics and Functional Genomics》第 3 版</a></td><td>生物信息学最系统经典教材（有中译本），测序技术到组学分析全覆盖</td><td>对应第 2、7–11 章</td></tr>
+<tr><td><a href="https://rafalab.dfci.harvard.edu/pages/harvardx.html" target="_blank">HarvardX PH525x（Rafael Irizarry，免费教材 PDF + edX 课程）</a></td><td>统计 × 基因组学的黄金组合课，从概率分布讲到 RNA-seq 差异分析</td><td>补统计思维层（层⑤）首选</td></tr>
+<tr><td><a href="https://www.youtube.com/@jcstatquest" target="_blank">StatQuest（Josh Starmer）</a></td><td>p 值/FDR/负二项/PCA/ROC… 每个概念一个 10 分钟动画</td><td>哪个概念卡壳搜哪个</td></tr>
+</table>
+
+<h3>② 官方最佳实践教程（与课程工具一一对应）</h3>
+<table>
+<tr><th style="width:30%">资源</th><th style="width:44%">定位</th><th style="width:26%">怎么用</th></tr>
+<tr><td>⭐ <a href="https://hbctraining.github.io/Intro-to-bulk-RNAseq/" target="_blank">HBC Intro-to-bulk-RNAseq</a>（<a href="https://github.com/hbctraining" target="_blank">HBC 全部课程仓库</a>）</td><td>哈佛公共卫生学院生信核心（源自刘小乐课题组）的 RNA-seq 权威教程——课件里「HBC 哈佛图」的出处体系</td><td>与 W2/W3/lab2-4 并行看</td></tr>
+<tr><td>⭐ <a href="https://gatk.broadinstitute.org/hc/en-us/articles/360035535932-Germline-short-variant-discovery-SNPs-Indels" target="_blank">GATK Best Practices: Germline short variant discovery</a>（<a href="https://gatk.broadinstitute.org/hc/en-us" target="_blank">文档主页</a>）</td><td>Broad Institute 官方最佳实践：BWA-MEM→MarkDuplicates→BQSR→HaplotypeCaller 全流程的「每一步为什么」</td><td>作业 8（GATK）的权威底本</td></tr>
+<tr><td>⭐ <a href="https://cloufield.github.io/GWASTutorial/" target="_blank">GWAS Tutorial（Cloufield）</a>（<a href="https://github.com/Cloufield/GWASTutorial" target="_blank">GitHub</a>；姊妹工具 <a href="https://github.com/Cloufield/gwaslab" target="_blank">GWASLab</a>）</td><td>课程作业 9 指定的 GWAS 实操教程（PLINK QC/PCA/关联/可视化）</td><td>直接照着跑一遍</td></tr>
+<tr><td>⭐ <a href="https://www.sc-best-practices.org" target="_blank">Single-cell Best Practices（Theis Lab，持续更新在线书）</a></td><td>Luecken &amp; Theis 2019 经典教程（Mol Syst Biol，被引 3000+）的升级版；Python/Scanpy 生态</td><td>与 W6/lab5（Seurat）互相印证</td></tr>
+<tr><td>⭐ <a href="https://satijalab.org/seurat/articles/pbmc3k_tutorial" target="_blank">Seurat 官方 Guided Clustering Tutorial（pbmc3k）</a></td><td>单细胞 R 分析的事实标准教程（QC→HVG→PCA→UMAP→注释），lab5 的流程原型</td><td>lab5 报告复述时对照</td></tr>
+<tr><td><a href="https://hbctraining.github.io/Intro-to-scRNAseq/" target="_blank">HBC Intro-to-scRNAseq</a></td><td>HBC 的单细胞 R 路线教程</td><td>Seurat 生态补充</td></tr>
+<tr><td><a href="https://meme-suite.org/meme/" target="_blank">MEME-Suite</a> / <a href="http://homer.ucsd.edu/homer/" target="_blank">HOMER</a></td><td>motif 发现两大代表工具官方文档（EM vs Gibbs 的现实化身）</td><td>站 6 拓展</td></tr>
+<tr><td><a href="https://software.broadinstitute.org/software/igv/" target="_blank">IGV 官方文档</a></td><td>基因组可视化浏览器，变异回溯的标准工具</td><td>配合 lab8/IGV 章节</td></tr>
+<tr><td><a href="https://samtools.github.io/" target="_blank">samtools / hts-spec（SAM 格式规范）</a></td><td>SAM/BAM/FLAG/CIGAR 的官方规范原文</td><td>查 FLAG 数字含义</td></tr>
+<tr><td><a href="https://genome.ucsc.edu/" target="_blank">UCSC Genome Browser</a> / <a href="https://www.gsea-msigdb.org/gsea/msigdb/" target="_blank">MSigDB</a> / <a href="https://www.ebi.ac.uk/gwas/" target="_blank">GWAS Catalog</a> / <a href="https://gtexportal.org/" target="_blank">GTEx</a> / <a href="https://portal.gdc.cancer.gov/" target="_blank">TCGA/GDC</a> / <a href="https://www.encodeproject.org/" target="_blank">ENCODE</a></td><td>公共数据基础设施，post-GWAS 与联合分析的弹药库</td><td>按需取数</td></tr>
+</table>
+
+<h3>③ 经典综述与里程碑文献</h3>
+<table>
+<tr><th style="width:34%">文献</th><th style="width:40%">为什么读</th><th style="width:26%">对应课程站</th></tr>
+<tr><td><a href="https://pubmed.ncbi.nlm.nih.gov/19261974/" target="_blank">Wang, Gerstein &amp; Snyder (2009) RNA-Seq: a revolutionary tool for transcriptomics. Nat Rev Genet</a></td><td>RNA-seq 领域奠基综述，W2 课件图谱的源头之一</td><td>站 4</td></tr>
+<tr><td><a href="https://pubmed.ncbi.nlm.nih.gov/19015660/" target="_blank">Zhang et al. (2008) MACS. Genome Biology</a> ＋ <a href="https://pubmed.ncbi.nlm.nih.gov/19184956/" target="_blank">Park (2009) ChIP-seq: strengths and challenges. NRG</a></td><td>peak calling 泊松模型与 ChIP-seq 挑战的双经典（课件直接引用 Park 图）</td><td>站 6</td></tr>
+<tr><td><a href="https://pubmed.ncbi.nlm.nih.gov/25502423/" target="_blank">Love, Huber &amp; Anders (2014) DESeq2. Genome Biology</a> ＋ <a href="https://bioconductor.org/packages/devel/bioc/vignettes/DESeq2/inst/doc/DESeq2.html" target="_blank">官方 vignette</a> ＋ <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5739479/" target="_blank">Costa-Silva (2017) 差异表达工具综述</a></td><td>负二项模型、shrinkage、Wald 检验的第一手权威表述；工具横评</td><td>站 4</td></tr>
+<tr><td><a href="https://pubmed.ncbi.nlm.nih.gov/25691445/" target="_blank">Pertea et al. (2015) StringTie. Nat Biotech</a></td><td>网络流模型组装转录本的原文（Cufflinks→StringTie 迭代故事）</td><td>站 4</td></tr>
+<tr><td><a href="https://pubmed.ncbi.nlm.nih.gov/25695257/" target="_blank">Macosko (2015) Drop-seq. Cell</a> ＋ <a href="https://pubmed.ncbi.nlm.nih.gov/29227585/" target="_blank">Zheng (2017) 10x Chromium. Nat Commun</a></td><td>微滴技术两大里程碑（课件引用）</td><td>站 5</td></tr>
+<tr><td><a href="https://pubmed.ncbi.nlm.nih.gov/31217225/" target="_blank">Luecken &amp; Theis (2019) Current best practices in scRNA-seq analysis. Mol Syst Biol</a></td><td>单细胞分析最佳实践的经典定版（被引 3000+）</td><td>站 5</td></tr>
+<tr><td><a href="https://pubmed.ncbi.nlm.nih.gov/19675571/" target="_blank">Soneson &amp; Robinson (2018) 单细胞差异表达方法评测. Nat Methods</a> ＋ <a href="https://pubmed.ncbi.nlm.nih.gov/35173234/" target="_blank">Squair (2021) 单细胞差异分析假阳性. Nat Commun</a></td><td>Wilcoxon 为何胜出、为什么必须 pseudobulk 的实证依据（李金/赵老师引用的逻辑链）</td><td>站 5</td></tr>
+<tr><td><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2831613/" target="_blank">Manolio et al. (2009) Finding the Missing Heritability of Complex Diseases. Science</a></td><td>missing heritability 的开山之作（老师课上讲的框架与它一致）</td><td>站 7</td></tr>
+<tr><td><a href="https://www.nature.com/articles/s41576-019-0127-1" target="_blank">Tam et al. (2019) Benefits and limitations of GWAS. Nat Rev Genet</a></td><td>GWAS 十年复盘：贡献与局限，post-GWAS 时代的入口</td><td>站 7</td></tr>
+<tr><td><a href="https://www.science.org/doi/10.1126/science.abj6987" target="_blank">Nurk et al. (2022) The complete sequence of a human genome (T2T-CHM13). Science</a></td><td>人类基因组「读完整」的里程碑，长读长能力的证明</td><td>站 1/前沿</td></tr>
+</table>
+
+<h3>④ 前沿动态（最先进）</h3>
+<table>
+<tr><th style="width:34%">方向</th><th style="width:66%">入口</th></tr>
+<tr><td>长读长平台对比</td><td><a href="https://www.pacb.com/blog/sequencing-101-comparing-long-read-sequencing-technologies/" target="_blank">PacBio Sequencing 101 官方博客</a>；Oxford Nanopore 官网（直接 RNA / 碱基修饰检测）</td></tr>
+<tr><td>空间组学</td><td><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7614974/" target="_blank">Bressan et al. (2023) The dawn of spatial omics</a>；10X Visium 官方教程</td></tr>
+<tr><td>AI for Genomics</td><td><a href="https://deepmind.google/blog/alphagenome-ai-for-better-understanding-the-genome/" target="_blank">AlphaGenome（DeepMind 2025）</a>：非编码区变异的单碱基分辨率功能预测——与李金老师课上的表述直接呼应</td></tr>
+<tr><td>完整参考基因组与泛基因组</td><td><a href="https://github.com/marbl/CHM13" target="_blank">T2T-CHM13 数据与代码</a>；Human Pangenome Reference Consortium</td></tr>
+</table>
+
+<div class="warn" style="margin-top:26px">
+<b>资料冲突时的优先级：</b>① 课程老师口径（课件/逐字稿）＞ ② 工具官方文档 ＞ ③ 权威综述 ＞ ④ 一般博客。原因很直接：期末考按老师的口径出题；但工作与面试场景，官方文档与综述是行业事实标准。两边都看，你就既会考试又懂行。
+</div>
+
+<div class="divider"></div>
+<p class="small">本文档由 ZCode 依据 Ali Abdaal「AI 三步学习法」生成（2026-11-21）。第一步的资料喂入 = 本地全部课程资料（20 场逐字稿、8 份课件提取、6 份实验讲义、题库 121 题）+ 上述 30 余份外部权威资源在线核对。第三步费曼问答已启动，第一问见 Part C-3。</p>
+
+</div>
+</body>
+</html>
