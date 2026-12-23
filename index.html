@@ -98,7 +98,32 @@ footer{margin-top:70px;padding-top:24px;border-top:1px solid var(--line);color:v
 
 /* ===== 详细版页面框架补充 ===== */
 nav.toc{position:static !important; background:#fff !important; border-bottom:1px solid var(--line); backdrop-filter:none !important}
-.chapter{scroll-margin-top:12px; padding-top:26px}
+.chapter{scroll-margin-top:12px; padding-top:0}
+/* ===== 每章左侧标题栏（独立网格列，不遮正文；仅在本章范围内吸顶） ===== */
+.chapter-grid{max-width:1320px;margin:0 auto;padding:22px 22px 0;display:grid;grid-template-columns:clamp(216px,20vw,250px) minmax(0,1fr);gap:22px;align-items:start}
+.chapter-main{min-width:0}
+.chapter-main .wrap{max-width:1000px;margin:0 auto;padding-bottom:30px}
+.chapter-main .chapter-top{padding-bottom:0}
+.chapter-top .ch-head{margin-top:0}
+.side-outline{position:sticky;top:12px;align-self:start;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;background:#fff;border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:12px;padding:14px 12px 10px;box-shadow:0 2px 8px rgba(20,40,60,.07);scrollbar-width:thin}
+.side-outline::-webkit-scrollbar{width:6px}
+.side-outline::-webkit-scrollbar-thumb{background:#c9d8e0;border-radius:999px}
+.so-head{padding:0 4px 8px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.so-kicker{font-size:11px;letter-spacing:.12em;color:var(--accent);font-weight:800}
+.so-ch{font-size:14.5px;line-height:1.5;font-weight:800;margin-top:3px;color:#173f52}
+.so-fold>summary{display:none;list-style:none;cursor:pointer}
+.so-fold>summary::-webkit-details-marker{display:none}
+.so-links{display:flex;flex-direction:column;gap:1px}
+.so-links a{display:flex;gap:7px;align-items:flex-start;padding:5px 6px;border-radius:8px;color:#425966;text-decoration:none;font-size:13px;line-height:1.5;border-left:3px solid transparent;transition:background .15s,color .15s}
+.so-links a:hover{background:#f0f7fa;color:var(--accent-deep)}
+.so-links a.active{background:#e8f2f6;color:var(--accent-deep);font-weight:800;border-left-color:var(--accent)}
+.so-n{flex:0 0 auto;min-width:20px;text-align:right;font-weight:800;color:var(--accent);font-size:12px;padding-top:1px}
+.so-t{flex:1;min-width:0;overflow-wrap:anywhere}
+.so-empty{font-size:13px;color:var(--muted);padding:6px 8px}
+.so-foot{margin-top:8px;padding:8px 4px 0;border-top:1px dashed var(--line)}
+.so-foot a{font-size:12.5px;color:var(--accent);text-decoration:none;font-weight:700}
+.so-foot a:hover{text-decoration:underline}
+.chapter-grid section[id]{scroll-margin-top:14px}
 .ch-head{background:#fff;border:1px solid var(--line);border-left:8px solid var(--accent);border-radius:14px;padding:22px 26px 18px;margin:26px 0 12px;box-shadow:0 1px 3px rgba(20,40,60,.05)}
 .ch-head .kicker{font-size:13px;letter-spacing:.08em;color:var(--accent);font-weight:700;margin-bottom:6px}
 .ch-head h2{font-size:28px;line-height:1.45;margin:0 0 8px;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
@@ -140,6 +165,17 @@ nav.toc{position:static !important; background:#fff !important; border-bottom:1p
 @media (max-width:700px){
   .book-toc{grid-template-columns:1fr}
 }
+@media (max-width:980px){
+  .chapter-grid{display:block;padding:16px 16px 0}
+  .side-outline{position:static;max-height:none;overflow:visible;margin:0 0 4px;padding:10px 14px}
+  .so-head{display:none}
+  .so-fold>summary{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--accent-deep);font-weight:800;font-size:15px;padding:2px 0}
+  .so-count{font-size:12px;color:var(--muted);font-weight:600}
+  .so-links{margin-top:8px}
+  .so-foot{display:none}
+  .chapter-main .wrap{padding-left:0;padding-right:0}
+  .chapter-top .ch-head{margin-top:10px}
+}
 @media (max-width:820px){
   .book-hero h1{font-size:26px}
   .ch-head h2{font-size:23px}
@@ -156,7 +192,7 @@ nav.toc{position:static !important; background:#fff !important; border-bottom:1p
   .ch-head h2{font-size:21px}
   .sec > h2{font-size:21px}
 }
-@media print{ .topbar,.book-toc,.chtoc{display:none} }
+@media print{ .topbar,.book-toc,.chtoc,.side-outline{display:none} .chapter-grid{display:block;padding:0} }
 
 /* ===== 第 5 章（作业4）专用样式，已作用域隔离 ===== */
 #ch5{
@@ -269,21 +305,24 @@ nav.toc{position:static !important; background:#fff !important; border-bottom:1p
 <div class="exam-bar">
   <b>考试信息（12-21 复习课公布）：</b>闭卷 100 分钟 · 12-29（周二）下午 · 卷面 100 分：<b>单选 50×1 + 多选 10×1 + 英译汉 10×1 + 简答 4×4 + 论述 2×7</b> · 平时成绩与卷面<b>双及格</b>。<br>
   <b>怎么用这本：</b>每章开头先看黄框「🎯 期末重点·考点·难点」（加粗的就是必背），再按「本章目录」顺序读正文；读完一整章可以跳到 <b>简略版</b> 只背重点，或去 <b>刷题机</b> 做这一章的题（每道题都有出处和解析）。<br>
-  <b>阅读提示：</b>本章目录<b>不固定</b>，会跟着页面滚走，不挡视线；平板横屏/竖屏都能读，表格可以左右滑动。
+  <b>阅读提示：</b>每章<b>左侧</b>有本章标题栏（章标题 + 全部小节标题，当前小节自动高亮），它占独立一列，<b>不会遮住正文</b>；平板上可点小节标题直接跳转。窄屏/竖屏时它会自动折叠成顶部「本章目录」，点一下展开。表格可以左右滑动。
 </div>
-<h2 style="font-size:19px;margin:22px 0 4px">全书章节一览（点一下直接跳）</h2>
+<h2 id="book-toc" style="font-size:19px;margin:22px 0 4px;scroll-margin-top:12px">全书章节一览（点一下直接跳）</h2>
 <div class="book-toc"><a href="#ch1"><b>第 1 章</b>绪论：高通量测序技术总论（W1-1）</a><a href="#ch2"><b>第 2 章</b>FASTQ 与 FASTQC：测序数据的体检（W1-2）</a><a href="#ch3"><b>第 3 章</b>RNA-seq 上：实验设计 · 比对 · 比对后质控（W2）</a><a href="#ch4"><b>第 4 章</b>RNA-seq 下：拼接 · 定量 · 批次效应 · 差异表达（W3）</a><a href="#ch5"><b>第 5 章</b>聚类分析与基因功能富集（W5）</a><a href="#ch6"><b>第 6 章</b>单细胞 RNA-seq：从细胞到细胞类型（W6）</a><a href="#ch7"><b>第 7 章</b>ChIP-seq 与 Motif Finding（W8）</a><a href="#ch8"><b>第 8 章</b>GWAS 全流程：变异分类 · LD · 质控 · 关联 · 展示</a><a href="#ch9"><b>第 9 章</b>遗传力与 Missing heritability（罕见变异 A 部分）</a><a href="#ch10"><b>第 10 章</b>测序数据预处理与 GATK 变异检测全流程</a><a href="#ch11"><b>第 11 章</b>遗传变异注释：从 VCF 到功能证据</a><a href="#ch12"><b>第 12 章</b>罕见变异关联与结构变异（罕见变异 B 部分 + 结构变异）</a><a href="#ch13"><b>第 13 章</b>核小体定位与组蛋白修饰（W12）</a><a href="#ch14"><b>第 14 章</b>染色质可及性 · 三维基因组 · DNA 甲基化（W13）</a><a href="#ch15"><b>第 15 章</b>肿瘤异质性 · 反卷积 · 液体活检（W14）</a><a href="#chA"><b>附录 A</b>阶段复习课（一）：W7 复习与综合案例分析</a><a href="#chB"><b>附录 B</b>期末复习课（二）：W15 四个综合案例 + 58 英译汉词汇</a></div>
 <p style="font-size:14px;color:var(--muted);margin:4px 0 0">提示：本页体积较大（含所有课件截图），首次打开稍等几秒属正常；全部图片已内嵌，离线也能看。</p>
 </div>
 
-<div class="chapter" id="ch1"><div class="wrap">
+<div class="chapter" id="ch1">
+<div class="chapter-grid">
+<aside class="side-outline" aria-label="本章标题与目录"><div class="so-head"><div class="so-kicker">本章标题</div><div class="so-ch">第 1 章 · 绪论：高通量测序技术总论（W1-1）</div></div><details class="so-fold" open><summary><span>📑 本章目录</span><span class="so-count">9 节 · 点击展开/收起</span></summary><nav class="so-links" aria-label="本章小节标题"><a href="#ch1-s0" data-target="ch1-s0"><span class="so-n">00</span><span class="so-t">学习地图：这两份课件在讲什么</span></a><a href="#ch1-s1" data-target="ch1-s1"><span class="so-n">01</span><span class="so-t">课程导览：这门课到底要你学会什么</span></a><a href="#ch1-s2" data-target="ch1-s2"><span class="so-n">02</span><span class="so-t">为什么说"新技术推动科学"</span></a><a href="#ch1-s3" data-target="ch1-s3"><span class="so-n">03</span><span class="so-t">Protein：蛋白质怎么测</span></a><a href="#ch1-s4" data-target="ch1-s4"><span class="so-n">04</span><span class="so-t">DNA / RNA 检测技术：Blot、PCR、芯片</span></a><a href="#ch1-s5" data-target="ch1-s5"><span class="so-n">05</span><span class="so-t">DNA / RNA 序列的测定：一代测序与 HGP</span></a><a href="#ch1-s6" data-target="ch1-s6"><span class="so-n">06</span><span class="so-t">二代测序：454、Illumina、SOLiD、华大</span></a><a href="#ch1-s7" data-target="ch1-s7"><span class="so-n">07</span><span class="so-t">三代测序：PacBio 与 Nanopore</span></a><a href="#ch1-s8" data-target="ch1-s8"><span class="so-n">08</span><span class="so-t">课后思考：平台怎么选（P54–P58）</span></a></nav></details><div class="so-foot"><a href="#book-toc">↑ 全书章节一览</a></div></aside>
+<div class="chapter-main">
+<div class="wrap chapter-top">
 <div class="ch-head">
   <div class="kicker">详细版 · 第 1 章 / 共 15 章</div>
   <h2><span class="chno">第 1 章</span><span>绪论：高通量测序技术总论（W1-1）</span></h2>
   <div class="meta">来源：作业1 · w1-1.Introduction.pdf（P1–P58）· 12 个 section（原拆解页 s0–s8）</div>
 </div>
 <div class="focus-box"><div class="fb-title">🎯 期末重点 · 考点 · 难点（先看这一框，再读正文）</div><ul><li><b>必考：</b>一代 Sanger（ddNTP 双脱氧链终止法）→ 二代（Illumina 边合成边测序 SBS + 可逆终止子 + 桥式扩增；454 焦磷酸；SOLiD 连接法；华大）→ 三代（PacBio SMRT 单分子实时/ZMW；Nanopore 纳米孔电流）。</li><li><b>常考题型：</b>单选/多选（原理配对、平台优缺点、读长/通量/准确率排序）；简答（二代 vs 三代、如何选平台）；英译汉（NGS、SBS、PacBio、Nanopore 等）。</li><li><b>易错难点：</b>Illumina 一个循环四步是「加入带荧光可逆终止子的 dNTP → 激发拍照 → 切除荧光基团和终止子 → 洗脱」；三代「读长长、单读准确率低，适合检测结构变异，不适合点突变」——12-24 老师原话级结论；芯片只能测已知探针。</li></ul></div>
-<nav class="chtoc" aria-label="本章目录"><span class="chtoc-t">本章目录（点击跳转）</span><a href="#ch1-s0">00学习地图：这两份课件在讲什么</a><a href="#ch1-s1">01课程导览：这门课到底要你学会什么</a><a href="#ch1-s2">02为什么说"新技术推动科学"</a><a href="#ch1-s3">03Protein：蛋白质怎么测</a><a href="#ch1-s4">04DNA / RNA 检测技术：Blot、PCR、芯片</a><a href="#ch1-s5">05DNA / RNA 序列的测定：一代测序与 HGP</a><a href="#ch1-s6">06二代测序：454、Illumina、SOLiD、华大</a><a href="#ch1-s7">07三代测序：PacBio 与 Nanopore</a><a href="#ch1-s8">08课后思考：平台怎么选（P54–P58）</a></nav>
 </div>
 <div class="wrap emb">
 <section class="sec" id="ch1-s0">
@@ -1561,15 +1600,21 @@ nav.toc{position:static !important; background:#fff !important; border-bottom:1p
 
 
 
-</div></div>
-<div class="chapter" id="ch2"><div class="wrap">
+</div>
+</div>
+</div>
+</div>
+<div class="chapter" id="ch2">
+<div class="chapter-grid">
+<aside class="side-outline" aria-label="本章标题与目录"><div class="so-head"><div class="so-kicker">本章标题</div><div class="so-ch">第 2 章 · FASTQ 与 FASTQC：测序数据的体检（W1-2）</div></div><details class="so-fold" open><summary><span>📑 本章目录</span><span class="so-count">7 节 · 点击展开/收起</span></summary><nav class="so-links" aria-label="本章小节标题"><a href="#ch2-s9" data-target="ch2-s9"><span class="so-n">09</span><span class="so-t">FASTQ：高通量数据的"标准长相"</span></a><a href="#ch2-s10" data-target="ch2-s10"><span class="so-n">10</span><span class="so-t">Phred 质量分数：FASTQ 里唯一需要算的东西</span></a><a href="#ch2-s11" data-target="ch2-s11"><span class="so-n">11</span><span class="so-t">FASTQC：一批 read 的质量怎么"看"</span></a><a href="#ch2-s12" data-target="ch2-s12"><span class="so-n">12</span><span class="so-t">FASTQC 结果的分类处理方案</span></a><a href="#ch2-s13" data-target="ch2-s13"><span class="so-n">13</span><span class="so-t">自测题：检查一下，你到底学懂了多少</span></a><a href="#ch2-s14" data-target="ch2-s14"><span class="so-n">14</span><span class="so-t">答案与解析</span></a><a href="#ch2-s15" data-target="ch2-s15"><span class="so-n">15</span><span class="so-t">速查表：术语、数字与一页纸口诀</span></a></nav></details><div class="so-foot"><a href="#book-toc">↑ 全书章节一览</a></div></aside>
+<div class="chapter-main">
+<div class="wrap chapter-top">
 <div class="ch-head">
   <div class="kicker">详细版 · 第 2 章 / 共 15 章</div>
   <h2><span class="chno">第 2 章</span><span>FASTQ 与 FASTQC：测序数据的体检（W1-2）</span></h2>
   <div class="meta">来源：作业1 · w1-2.FASTQ&FASTQC.pdf（P59–P92）· 原拆解页 s9–s15</div>
 </div>
 <div class="focus-box"><div class="fb-title">🎯 期末重点 · 考点 · 难点（先看这一框，再读正文）</div><ul><li><b>必考：</b>FASTQ <b>四行</b>（@头、序列、+、质量字符）；<b>Phred 质量 Q = −10·log₁₀(P)</b>；<b>Q20 = 1% 错误率、Q30 = 0.1% 错误率</b>，Phred+33 编码；FASTQC <b>11 个模块</b>；Trim Galore / Cutadapt 去接头与低质量。</li><li><b>常考题型：</b>单选/多选（模块异常说明什么、Q 值换算）；简答（拿到 FASTQC 报告怎么判断、怎么处理）；计算（Q 值与错误率互换）。</li><li><b>易错难点：</b>Per base sequence content 开头波动是建库随机引物的正常偏好；duplication 要区分 PCR 重复 vs 生物重复（RNA-seq 高表达基因本身天然重复高）；Per tile 异常提示测序仪光学/流体问题；低质量不能只靠修剪，要回查建库与测序。</li></ul></div>
-<nav class="chtoc" aria-label="本章目录"><span class="chtoc-t">本章目录（点击跳转）</span><a href="#ch2-s9">09FASTQ：高通量数据的"标准长相"</a><a href="#ch2-s10">10Phred 质量分数：FASTQ 里唯一需要算的东西</a><a href="#ch2-s11">11FASTQC：一批 read 的质量怎么"看"</a><a href="#ch2-s12">12FASTQC 结果的分类处理方案</a><a href="#ch2-s13">13自测题：检查一下，你到底学懂了多少</a><a href="#ch2-s14">14答案与解析</a><a href="#ch2-s15">15速查表：术语、数字与一页纸口诀</a></nav>
 </div>
 <div class="wrap emb">
 <section class="sec" id="ch2-s9">
@@ -3058,15 +3103,21 @@ nav.toc{position:static !important; background:#fff !important; border-bottom:1p
 
 
 
-</div></div>
-<div class="chapter" id="ch3"><div class="wrap">
+</div>
+</div>
+</div>
+</div>
+<div class="chapter" id="ch3">
+<div class="chapter-grid">
+<aside class="side-outline" aria-label="本章标题与目录"><div class="so-head"><div class="so-kicker">本章标题</div><div class="so-ch">第 3 章 · RNA-seq 上：实验设计 · 比对 · 比对后质控（W2）</div></div><details class="so-fold" open><summary><span>📑 本章目录</span><span class="so-count">12 节 · 点击展开/收起</span></summary><nav class="so-links" aria-label="本章小节标题"><a href="#ch3-s0" data-target="ch3-s0"><span class="so-n">00</span><span class="so-t">学习地图：这一讲到底在解决什么问题</span></a><a href="#ch3-s1" data-target="ch3-s1"><span class="so-n">01</span><span class="so-t">RNA 基础概念 RNA-seq Basic Conceptions</span></a><a href="#ch3-s2" data-target="ch3-s2"><span class="so-n">02</span><span class="so-t">测序方案小结：一整套"选择题"</span></a><a href="#ch3-s3" data-target="ch3-s3"><span class="so-n">03</span><span class="so-t">重复（replicates）的设计</span></a><a href="#ch3-s4" data-target="ch3-s4"><span class="so-n">04</span><span class="so-t">RNA-seq 数据比对 Data Alignment</span></a><a href="#ch3-s5" data-target="ch3-s5"><span class="so-n">05</span><span class="so-t">Alignment 输出文件：SAM / BAM</span></a><a href="#ch3-s6" data-target="ch3-s6"><span class="so-n">06</span><span class="so-t">数据质量控制：两把不同的尺子</span></a><a href="#ch3-s7" data-target="ch3-s7"><span class="so-n">07</span><span class="so-t">课后思考：老师留的那道题</span></a><a href="#ch3-s8" data-target="ch3-s8"><span class="so-n">08</span><span class="so-t">自测题：检查一下，你到底学懂了多少</span></a><a href="#ch3-s9" data-target="ch3-s9"><span class="so-n">09</span><span class="so-t">答案与解析</span></a><a href="#ch3-s10" data-target="ch3-s10"><span class="so-n">10</span><span class="so-t">速查表：术语、数字与一页纸口诀</span></a><a href="#ch3-extra2" data-target="ch3-extra2"><span class="so-n">·</span><span class="so-t">＋后续课堂补充：上游技能的延伸（11-23）</span></a></nav></details><div class="so-foot"><a href="#book-toc">↑ 全书章节一览</a></div></aside>
+<div class="chapter-main">
+<div class="wrap chapter-top">
 <div class="ch-head">
   <div class="kicker">详细版 · 第 3 章 / 共 15 章</div>
   <h2><span class="chno">第 3 章</span><span>RNA-seq 上：实验设计 · 比对 · 比对后质控（W2）</span></h2>
   <div class="meta">来源：作业2 · w2.RNA-seq_1.pdf（37 张）· 原拆解页 s0–s10 + 11-23 补充</div>
 </div>
 <div class="focus-box"><div class="fb-title">🎯 期末重点 · 考点 · 难点（先看这一框，再读正文）</div><ul><li><b>必考：</b>RNA-seq 流程（提取 RNA → 富集 mRNA/polyA 或去 rRNA → 片段化 → 反转录 → 加接头 → PCR → 测序）；<b>生物学重复 vs 技术重复</b>（只有生物学重复能推断总体，至少 3 个）；比对工具 STAR/HISAT2；<b>SAM/BAM</b>（FLAG、CIGAR、MAPQ、配对信息）；比对后质控两把尺子（RSeQC / Qualimap 等）。</li><li><b>常考题型：</b>单选/多选（建库方案选择、SAM 字段含义）；简答（为什么必须生物学重复、比对后要看哪些 QC 指标）；论述（设计一个 RNA-seq 实验）。</li><li><b>易错难点：</b>polyA 富集测不到非 polyA/降解 RNA；rRNA 去除适合降解样本和总 RNA；比对率低 ≠ 数据差（可能 rRNA 污染、接头残留、物种错）；链特异性建库要记录链方向。</li></ul></div>
-<nav class="chtoc" aria-label="本章目录"><span class="chtoc-t">本章目录（点击跳转）</span><a href="#ch3-s0">00学习地图：这一讲到底在解决什么问题</a><a href="#ch3-s1">01RNA 基础概念 RNA-seq Basic Conceptions</a><a href="#ch3-s2">02测序方案小结：一整套"选择题"</a><a href="#ch3-s3">03重复（replicates）的设计</a><a href="#ch3-s4">04RNA-seq 数据比对 Data Alignment</a><a href="#ch3-s5">05Alignment 输出文件：SAM / BAM</a><a href="#ch3-s6">06数据质量控制：两把不同的尺子</a><a href="#ch3-s7">07课后思考：老师留的那道题</a><a href="#ch3-s8">08自测题：检查一下，你到底学懂了多少</a><a href="#ch3-s9">09答案与解析</a><a href="#ch3-s10">10速查表：术语、数字与一页纸口诀</a><a href="#ch3-extra2">＋后续课堂补充：上游技能的延伸（11-23）</a></nav>
 </div>
 <div class="wrap emb">
 <section class="sec" id="ch3-s0">
@@ -5422,15 +5473,21 @@ Fraction of reads explained by "+-,-+": 0.0161
 </section>
 
 
-</div></div>
-<div class="chapter" id="ch4"><div class="wrap">
+</div>
+</div>
+</div>
+</div>
+<div class="chapter" id="ch4">
+<div class="chapter-grid">
+<aside class="side-outline" aria-label="本章标题与目录"><div class="so-head"><div class="so-kicker">本章标题</div><div class="so-ch">第 4 章 · RNA-seq 下：拼接 · 定量 · 批次效应 · 差异表达（W3）</div></div><details class="so-fold" open><summary><span>📑 本章目录</span><span class="so-count">10 节 · 点击展开/收起</span></summary><nav class="so-links" aria-label="本章小节标题"><a href="#ch4-s0" data-target="ch4-s0"><span class="so-n">00</span><span class="so-t">学习地图：这一讲到底在解决什么问题</span></a><a href="#ch4-s1" data-target="ch4-s1"><span class="so-n">01</span><span class="so-t">转录组拼接 Transcriptome Assembly</span></a><a href="#ch4-s2" data-target="ch4-s2"><span class="so-n">02</span><span class="so-t">RNA-seq 数据的定量分析 Quantification</span></a><a href="#ch4-s3" data-target="ch4-s3"><span class="so-n">03</span><span class="so-t">批次效应 Batch Effect</span></a><a href="#ch4-s4" data-target="ch4-s4"><span class="so-n">04</span><span class="so-t">RNA-seq 数据的分布特征 Distribution</span></a><a href="#ch4-s5" data-target="ch4-s5"><span class="so-n">05</span><span class="so-t">RNA-seq 数据的差异表达分析 Differential Expression</span></a><a href="#ch4-s6" data-target="ch4-s6"><span class="so-n">06</span><span class="so-t">课件里的两个"课后思考"</span></a><a href="#ch4-s7" data-target="ch4-s7"><span class="so-n">07</span><span class="so-t">自测题：看看你是不是真的学会了</span></a><a href="#ch4-s8" data-target="ch4-s8"><span class="so-n">08</span><span class="so-t">答案与解析</span></a><a href="#ch4-s9" data-target="ch4-s9"><span class="so-n">09</span><span class="so-t">速查表：术语、公式与一页纸口诀</span></a></nav></details><div class="so-foot"><a href="#book-toc">↑ 全书章节一览</a></div></aside>
+<div class="chapter-main">
+<div class="wrap chapter-top">
 <div class="ch-head">
   <div class="kicker">详细版 · 第 4 章 / 共 15 章</div>
   <h2><span class="chno">第 4 章</span><span>RNA-seq 下：拼接 · 定量 · 批次效应 · 差异表达（W3）</span></h2>
   <div class="meta">来源：作业3 · w3.RNA-seq_2.pdf · 原拆解页 s0–s9</div>
 </div>
 <div class="focus-box"><div class="fb-title">🎯 期末重点 · 考点 · 难点（先看这一框，再读正文）</div><ul><li><b>必考：</b>无参拼接 de novo（Trinity）与有参比对区别；<b>Count / TPM / FPKM</b> 三者公式与用途（差异分析用原始 count，样本间比较表达量用 TPM）；<b>负二项分布</b>（方差 &gt; 均值）与 DESeq2/edgeR 的离散度估计；标准化（TMM / median-of-ratios）；<b>logFC、p 值、FDR（BH 校正）、火山图</b>；批次效应 PCA 可视化 + ComBat 校正。</li><li><b>常考题型：</b>单选/多选（TPM/FPKM/count 辨析、FDR 含义）；简答（为什么用负二项而不是泊松、批次效应怎么发现和校正）；计算/论述（火山图判读、差异分析流程）。</li><li><b>易错难点：</b>TPM 先长度校正再总和归一，FPKM 先总和归一再长度校正；差异分析不能用 TPM 直接跑 DESeq2；FDR 是「显著结果里假阳性的期望比例」，不是「假阴性」；批次效应不能只靠软件救糟糕的设计（与生物学因素完全混杂时无解）。</li></ul></div>
-<nav class="chtoc" aria-label="本章目录"><span class="chtoc-t">本章目录（点击跳转）</span><a href="#ch4-s0">00学习地图：这一讲到底在解决什么问题</a><a href="#ch4-s1">01转录组拼接 Transcriptome Assembly</a><a href="#ch4-s2">02RNA-seq 数据的定量分析 Quantification</a><a href="#ch4-s3">03批次效应 Batch Effect</a><a href="#ch4-s4">04RNA-seq 数据的分布特征 Distribution</a><a href="#ch4-s5">05RNA-seq 数据的差异表达分析 Differential Expression</a><a href="#ch4-s6">06课件里的两个"课后思考"</a><a href="#ch4-s7">07自测题：看看你是不是真的学会了</a><a href="#ch4-s8">08答案与解析</a><a href="#ch4-s9">09速查表：术语、公式与一页纸口诀</a></nav>
 </div>
 <div class="wrap emb">
 <section class="sec" id="ch4-s0">
@@ -6805,15 +6862,21 @@ Fraction of reads explained by "+-,-+": 0.0161
 </section>
 
 
-</div></div>
-<div class="chapter" id="ch5"><div class="wrap">
+</div>
+</div>
+</div>
+</div>
+<div class="chapter" id="ch5">
+<div class="chapter-grid">
+<aside class="side-outline" aria-label="本章标题与目录"><div class="so-head"><div class="so-kicker">本章标题</div><div class="so-ch">第 5 章 · 聚类分析与基因功能富集（W5）</div></div><details class="so-fold" open><summary><span>📑 本章目录</span><span class="so-count">25 节 · 点击展开/收起</span></summary><nav class="so-links" aria-label="本章小节标题"><a href="#ch5-s1" data-target="ch5-s1"><span class="so-n">·</span><span class="so-t">RIP-seq 实验流程与关键分析步骤（作业4 思考题回顾）</span></a><a href="#ch5-s2" data-target="ch5-s2"><span class="so-n">·</span><span class="so-t">聚类分析（章节导览页）</span></a><a href="#ch5-s3" data-target="ch5-s3"><span class="so-n">·</span><span class="so-t">从可视化角度看待聚类：表格的信息量是有限的</span></a><a href="#ch5-s4" data-target="ch5-s4"><span class="so-n">·</span><span class="so-t">聚什么？用什么数据聚类和展示？</span></a><a href="#ch5-s5" data-target="ch5-s5"><span class="so-n">·</span><span class="so-t">聚类目的与三大算法总览（含复杂度）</span></a><a href="#ch5-s6" data-target="ch5-s6"><span class="so-n">·</span><span class="so-t">层次聚类的过程：HCL 步骤 1–4</span></a><a href="#ch5-s7" data-target="ch5-s7"><span class="so-n">·</span><span class="so-t">层次聚类：距离的计算（linkage 四种方法）</span></a><a href="#ch5-s8" data-target="ch5-s8"><span class="so-n">·</span><span class="so-t">层次聚类：分成几类？——切树与树状图</span></a><a href="#ch5-s9" data-target="ch5-s9"><span class="so-n">·</span><span class="so-t">K-means 的过程：Iteration 0 → 3</span></a><a href="#ch5-s10" data-target="ch5-s10"><span class="so-n">·</span><span class="so-t">K-means 问题①：起始中心点的选择</span></a><a href="#ch5-s11" data-target="ch5-s11"><span class="so-n">·</span><span class="so-t">K-means 问题②：离群点（outliers）与 PAM</span></a><a href="#ch5-s12" data-target="ch5-s12"><span class="so-n">·</span><span class="so-t">K-means 问题③：K 的选择（肘部法 + CH / Hartigan）</span></a><a href="#ch5-s13" data-target="ch5-s13"><span class="so-n">·</span><span class="so-t">一致性聚类（Consensus Clustering）</span></a><a href="#ch5-s14" data-target="ch5-s14"><span class="so-n">·</span><span class="so-t">评估聚类质量：轮廓分析（Silhouette Analysis）</span></a><a href="#ch5-s15" data-target="ch5-s15"><span class="so-n">·</span><span class="so-t">聚类小结 —— 以及一个特别重要的转折</span></a><a href="#ch5-s16" data-target="ch5-s16"><span class="so-n">·</span><span class="so-t">基因功能富集分析（章节导览页）</span></a><a href="#ch5-s17" data-target="ch5-s17"><span class="so-n">·</span><span class="so-t">基因功能注释：理解基因的“职责”，有三条路</span></a><a href="#ch5-s18" data-target="ch5-s18"><span class="so-n">·</span><span class="so-t">三大注释数据库：GO / KEGG / MSigDB</span></a><a href="#ch5-s19" data-target="ch5-s19"><span class="so-n">·</span><span class="so-t">看待功能富集分析的两个角度：ORA vs GSEA</span></a><a href="#ch5-s20" data-target="ch5-s20"><span class="so-n">·</span><span class="so-t">ORA 的检验方法、2×2 列联表与常用工具</span></a><a href="#ch5-s21" data-target="ch5-s21"><span class="so-n">·</span><span class="so-t">GSEA 的检验方法、Leading Edge 与 ssGSEA</span></a><a href="#ch5-s22" data-target="ch5-s22"><span class="so-n">·</span><span class="so-t">进一步理解：注释数据和分析方法是两个独立部分</span></a><a href="#ch5-s23" data-target="ch5-s23"><span class="so-n">·</span><span class="so-t">基因功能富集分析小结</span></a><a href="#ch5-s24" data-target="ch5-s24"><span class="so-n">·</span><span class="so-t">课后思考：DEGs 一定能富集出结果吗？富集太多是好事吗？</span></a><a href="#ch5-checklist" data-target="ch5-checklist"><span class="so-n">·</span><span class="so-t">查漏补缺清单：能讲清楚这 12 条，这节课就真的过关了</span></a></nav></details><div class="so-foot"><a href="#book-toc">↑ 全书章节一览</a></div></aside>
+<div class="chapter-main">
+<div class="wrap chapter-top">
 <div class="ch-head">
   <div class="kicker">详细版 · 第 5 章 / 共 15 章</div>
   <h2><span class="chno">第 5 章</span><span>聚类分析与基因功能富集（W5）</span></h2>
   <div class="meta">来源：作业4 · w5._Clustering &amp; FuncEnrichment.pdf（46 页）· 原拆解页全部 section s1–s24 + 习题 + 清单</div>
 </div>
 <div class="focus-box"><div class="fb-title">🎯 期末重点 · 考点 · 难点（先看这一框，再读正文）</div><ul><li><b>必考：</b>层次聚类（HCL）4 步 + 4 种 linkage（single / complete / average / Ward）；K-means 4 步迭代、K 怎么选（肘部法 + 轮廓系数 + CH 指数）；<b>轮廓系数 s(i)</b> 判读；一致性聚类；GO 三支（<b>BP 生物过程 / MF 分子功能 / CC 细胞组分</b>）与 KEGG；<b>ORA（超几何/Fisher，需要背景基因集和阈值，富集比例虚高）vs GSEA（用全基因排序，不需要阈值，ES/NES/Leading Edge/FDR）</b>；多重检验校正。</li><li><b>常考题型：</b>单选/多选（算法比较、ORA/GSEA 选择）；简答（ORA 与 GSEA 区别、轮廓系数怎么算怎么读）；计算（2×2 列联表）；论述（给一份 DEG 结果设计聚类+富集分析）。</li><li><b>易错难点：</b>K-means 结果受初始中心点影响、对离群点敏感、需预设 K；层次聚类一旦合并不可撤销；聚类前要对表达值做标准化（z-score/log）；ORA「富集到几百个通路」不是好事（背景过大、阈值过松）；GSEA 不依赖差异阈值。</li></ul></div>
-<nav class="chtoc" aria-label="本章目录"><span class="chtoc-t">本章目录（点击跳转）</span><a href="#ch5-s1">RIP-seq 实验流程与关键分析步骤（作业4 思考题回顾）</a><a href="#ch5-s2">聚类分析（章节导览页）</a><a href="#ch5-s3">从可视化角度看待聚类：表格的信息量是有限的</a><a href="#ch5-s4">聚什么？用什么数据聚类和展示？</a><a href="#ch5-s5">聚类目的与三大算法总览（含复杂度）</a><a href="#ch5-s6">层次聚类的过程：HCL 步骤 1–4</a><a href="#ch5-s7">层次聚类：距离的计算（linkage 四种方法）</a><a href="#ch5-s8">层次聚类：分成几类？——切树与树状图</a><a href="#ch5-s9">K-means 的过程：Iteration 0 → 3</a><a href="#ch5-s10">K-means 问题①：起始中心点的选择</a><a href="#ch5-s11">K-means 问题②：离群点（outliers）与 PAM</a><a href="#ch5-s12">K-means 问题③：K 的选择（肘部法 + CH / Hartigan）</a><a href="#ch5-s13">一致性聚类（Consensus Clustering）</a><a href="#ch5-s14">评估聚类质量：轮廓分析（Silhouette Analysis）</a><a href="#ch5-s15">聚类小结 —— 以及一个特别重要的转折</a><a href="#ch5-s16">基因功能富集分析（章节导览页）</a><a href="#ch5-s17">基因功能注释：理解基因的“职责”，有三条路</a><a href="#ch5-s18">三大注释数据库：GO / KEGG / MSigDB</a><a href="#ch5-s19">看待功能富集分析的两个角度：ORA vs GSEA</a><a href="#ch5-s20">ORA 的检验方法、2×2 列联表与常用工具</a><a href="#ch5-s21">GSEA 的检验方法、Leading Edge 与 ssGSEA</a><a href="#ch5-s22">进一步理解：注释数据和分析方法是两个独立部分</a><a href="#ch5-s23">基因功能富集分析小结</a><a href="#ch5-s24">课后思考：DEGs 一定能富集出结果吗？富集太多是好事吗？</a></nav>
 </div>
 <div class="wrap emb">
 <div class="part-head">
@@ -9283,15 +9346,21 @@ Fraction of reads explained by "+-,-+": 0.0161
 
 
   
-</div></div>
-<div class="chapter" id="ch6"><div class="wrap">
+</div>
+</div>
+</div>
+</div>
+<div class="chapter" id="ch6">
+<div class="chapter-grid">
+<aside class="side-outline" aria-label="本章标题与目录"><div class="so-head"><div class="so-kicker">本章标题</div><div class="so-ch">第 6 章 · 单细胞 RNA-seq：从细胞到细胞类型（W6）</div></div><details class="so-fold" open><summary><span>📑 本章目录</span><span class="so-count">14 节 · 点击展开/收起</span></summary><nav class="so-links" aria-label="本章小节标题"><a href="#ch6-s0" data-target="ch6-s0"><span class="so-n">00</span><span class="so-t">学习地图：这一讲到底在讲什么</span></a><a href="#ch6-s1" data-target="ch6-s1"><span class="so-n">01</span><span class="so-t">为什么需要单细胞：从"确定"到"不确定"</span></a><a href="#ch6-s2" data-target="ch6-s2"><span class="so-n">02</span><span class="so-t">单细胞测序技术平台：三条技术路线</span></a><a href="#ch6-s3" data-target="ch6-s3"><span class="so-n">03</span><span class="so-t">初步建立表达矩阵：barcode 与 UMI 是全场核心</span></a><a href="#ch6-s4" data-target="ch6-s4"><span class="so-n">04</span><span class="so-t">初步表达矩阵后的质控：把"假细胞"赶出去</span></a><a href="#ch6-s5" data-target="ch6-s5"><span class="so-n">05</span><span class="so-t">稀疏性与标准化：为什么满屏都是 0</span></a><a href="#ch6-s6" data-target="ch6-s6"><span class="so-n">06</span><span class="so-t">降维：把两万个基因压成一张图</span></a><a href="#ch6-s7" data-target="ch6-s7"><span class="so-n">07</span><span class="so-t">聚类：把细胞分成"群"</span></a><a href="#ch6-s8" data-target="ch6-s8"><span class="so-n">08</span><span class="so-t">细胞类型注释：给 Cluster 0 一个名字</span></a><a href="#ch6-s9" data-target="ch6-s9"><span class="so-n">09</span><span class="so-t">进阶方向与课后思考</span></a><a href="#ch6-s10" data-target="ch6-s10"><span class="so-n">10</span><span class="so-t">自测题：检验你是不是真的懂了</span></a><a href="#ch6-s11" data-target="ch6-s11"><span class="so-n">11</span><span class="so-t">答案与解析</span></a><a href="#ch6-s12" data-target="ch6-s12"><span class="so-n">12</span><span class="so-t">速查表：考前十分钟看这一页</span></a><a href="#ch6-extra5" data-target="ch6-extra5"><span class="so-n">·</span><span class="so-t">＋后续课堂补充：单细胞的领域动态（11-23）</span></a></nav></details><div class="so-foot"><a href="#book-toc">↑ 全书章节一览</a></div></aside>
+<div class="chapter-main">
+<div class="wrap chapter-top">
 <div class="ch-head">
   <div class="kicker">详细版 · 第 6 章 / 共 15 章</div>
   <h2><span class="chno">第 6 章</span><span>单细胞 RNA-seq：从细胞到细胞类型（W6）</span></h2>
   <div class="meta">来源：作业5 · w6.scRNA-seq.pdf · 原拆解页 s0–s12 + 11-23 补充</div>
 </div>
 <div class="focus-box"><div class="fb-title">🎯 期末重点 · 考点 · 难点（先看这一框，再读正文）</div><ul><li><b>必考：</b>技术路线（微流控 10x Chromium、微孔、液滴）；<b>Cell Barcode（哪个细胞）与 UMI（哪个分子）</b>；质控指标 nFeature/nCount/%MT/双细胞；标准化 LogNormalize；高变基因 HVG；PCA → Harmony 批次校正 → 聚类（Louvain/Leiden、resolution）→ UMAP/tSNE → Marker 注释；<b>Pseudobulk</b>（单细胞差异分析不能把每个细胞当独立重复，要按样本聚合）。</li><li><b>常考题型：</b>单选/多选（barcode/UMI/四种零）；简答（单细胞质控指标、为什么用 Pseudobulk、resolution 怎么选）；论述（10x 全流程 / 心脏组织建图谱）。</li><li><b>易错难点：</b>四种零（真零、dropout、低表达、技术噪声）不能都当「没表达」；UMI 是数字分子的不是细胞；Wilcoxon 检验把细胞当重复会严重膨胀显著性（pseudo-replication）；高线粒体比例 = 死细胞/破损细胞。</li></ul></div>
-<nav class="chtoc" aria-label="本章目录"><span class="chtoc-t">本章目录（点击跳转）</span><a href="#ch6-s0">00学习地图：这一讲到底在讲什么</a><a href="#ch6-s1">01为什么需要单细胞：从"确定"到"不确定"</a><a href="#ch6-s2">02单细胞测序技术平台：三条技术路线</a><a href="#ch6-s3">03初步建立表达矩阵：barcode 与 UMI 是全场核心</a><a href="#ch6-s4">04初步表达矩阵后的质控：把"假细胞"赶出去</a><a href="#ch6-s5">05稀疏性与标准化：为什么满屏都是 0</a><a href="#ch6-s6">06降维：把两万个基因压成一张图</a><a href="#ch6-s7">07聚类：把细胞分成"群"</a><a href="#ch6-s8">08细胞类型注释：给 Cluster 0 一个名字</a><a href="#ch6-s9">09进阶方向与课后思考</a><a href="#ch6-s10">10自测题：检验你是不是真的懂了</a><a href="#ch6-s11">11答案与解析</a><a href="#ch6-s12">12速查表：考前十分钟看这一页</a><a href="#ch6-extra5">＋后续课堂补充：单细胞的领域动态（11-23）</a></nav>
 </div>
 <div class="wrap emb">
 <div class="big-banner">
@@ -12239,15 +12308,21 @@ Fraction of reads explained by "+-,-+": 0.0161
 
 
 
-</div></div>
-<div class="chapter" id="ch7"><div class="wrap">
+</div>
+</div>
+</div>
+</div>
+<div class="chapter" id="ch7">
+<div class="chapter-grid">
+<aside class="side-outline" aria-label="本章标题与目录"><div class="so-head"><div class="so-kicker">本章标题</div><div class="so-ch">第 7 章 · ChIP-seq 与 Motif Finding（W8）</div></div><details class="so-fold" open><summary><span>📑 本章目录</span><span class="so-count">15 节 · 点击展开/收起</span></summary><nav class="so-links" aria-label="本章小节标题"><a href="#ch7-s0" data-target="ch7-s0"><span class="so-n">00</span><span class="so-t">学习地图：这一讲到底在讲什么</span></a><a href="#ch7-s1" data-target="ch7-s1"><span class="so-n">01</span><span class="so-t">为什么老师从"转录调控"讲起（S01–S06）</span></a><a href="#ch7-s2" data-target="ch7-s2"><span class="so-n">02</span><span class="so-t">把生物学问题翻译成计算问题（S07–S13）</span></a><a href="#ch7-s3" data-target="ch7-s3"><span class="so-n">03</span><span class="so-t">Motif 长什么样：PWM 与 SeqLogo（S14）</span></a><a href="#ch7-s4" data-target="ch7-s4"><span class="so-n">04</span><span class="so-t">给一段序列打分：P(seq|PWM) 与 Segment Score（S15）</span></a><a href="#ch7-s5" data-target="ch7-s5"><span class="so-n">05</span><span class="so-t">de novo 找 motif（一）：k-mer 枚举、O/E、WEEDER（S16–S19）</span></a><a href="#ch7-s6" data-target="ch7-s6"><span class="so-n">06</span><span class="so-t">de novo 找 motif（二）：EM 与 Gibbs Sampler（S20–S25）</span></a><a href="#ch7-s7" data-target="ch7-s7"><span class="so-n">07</span><span class="so-t">算法什么时候会失灵：物种差异与四条补救措施（S26–S33）</span></a><a href="#ch7-s8" data-target="ch7-s8"><span class="so-n">08</span><span class="so-t">ChIP-seq（一）：实验是怎么做的（S34–S41）</span></a><a href="#ch7-s9" data-target="ch7-s9"><span class="so-n">09</span><span class="so-t">ChIP-seq（二）：从 reads 到 peak，再到一张可信的质控表（S42–S48）</span></a><a href="#ch7-s10" data-target="ch7-s10"><span class="so-n">10</span><span class="so-t">ChIP-seq（三）：下游分析——motif 怎么用，靶基因怎么找（S49–S55）</span></a><a href="#ch7-s11" data-target="ch7-s11"><span class="so-n">11</span><span class="so-t">小结与老师的三个课后思考（S56–S59）</span></a><a href="#ch7-s12" data-target="ch7-s12"><span class="so-n">12</span><span class="so-t">自测题：26 题，满分 100 分</span></a><a href="#ch7-s13" data-target="ch7-s13"><span class="so-n">13</span><span class="so-t">答案与查漏补缺</span></a><a href="#ch7-s14" data-target="ch7-s14"><span class="so-n">14</span><span class="so-t">一页纸速查表：考前 10 分钟看这个</span></a></nav></details><div class="so-foot"><a href="#book-toc">↑ 全书章节一览</a></div></aside>
+<div class="chapter-main">
+<div class="wrap chapter-top">
 <div class="ch-head">
   <div class="kicker">详细版 · 第 7 章 / 共 15 章</div>
   <h2><span class="chno">第 7 章</span><span>ChIP-seq 与 Motif Finding（W8）</span></h2>
   <div class="meta">来源：作业6 · w8.Motif&ChIP-seq.pdf · 原拆解页 s0–s14</div>
 </div>
 <div class="focus-box"><div class="fb-title">🎯 期末重点 · 考点 · 难点（先看这一框，再读正文）</div><ul><li><b>必考：</b>TFBS（转录因子结合位点）、CRM（顺式调控模块）、<b>Motif 序列基序</b>、PWM/PSWM 与 SeqLogo、P(seq|PWM) 打分与 log-odds；de novo motif 发现（k-mer 枚举 O/E、WEEDER、EM、Gibbs Sampler）；<b>ChIP-seq 流程</b>：交联 → 裂解 → 超声打断 → 抗体免疫沉淀 → 解交联 → 建库测序；<b>input 对照</b>；peak calling（MACS2/3）；<b>FRiP</b>、片段长度、PCR 重复；下游 motif 富集、靶基因注释（ChIPseeker / GREAT）。</li><li><b>常考题型：</b>单选/多选（PWM/ChIP-seq 步骤/对照）；简答（为什么需要 input、FRiP 是什么、如何判断 ChIP-seq 质量）；论述（给 ChIP-seq 数据写分析流程 + 软件，见 W7 综合案例）。</li><li><b>易错难点：</b>ChIP-seq 富集的是「蛋白结合/修饰的 DNA 片段」不是「单个碱基」；抗体特异性和 input 对照决定背景；峰值宽窄对应 TF vs 组蛋白修饰；motif 打分要允许正负链/回文；无先验的 de novo 容易受物种与序列偏差影响。</li></ul></div>
-<nav class="chtoc" aria-label="本章目录"><span class="chtoc-t">本章目录（点击跳转）</span><a href="#ch7-s0">00学习地图：这一讲到底在讲什么</a><a href="#ch7-s1">01为什么老师从"转录调控"讲起（S01–S06）</a><a href="#ch7-s2">02把生物学问题翻译成计算问题（S07–S13）</a><a href="#ch7-s3">03Motif 长什么样：PWM 与 SeqLogo（S14）</a><a href="#ch7-s4">04给一段序列打分：P(seq|PWM) 与 Segment Score（S15）</a><a href="#ch7-s5">05de novo 找 motif（一）：k-mer 枚举、O/E、WEEDER（S16…</a><a href="#ch7-s6">06de novo 找 motif（二）：EM 与 Gibbs Sampler（S20–…</a><a href="#ch7-s7">07算法什么时候会失灵：物种差异与四条补救措施（S26–S33）</a><a href="#ch7-s8">08ChIP-seq（一）：实验是怎么做的（S34–S41）</a><a href="#ch7-s9">09ChIP-seq（二）：从 reads 到 peak，再到一张可信的质控表（S42–…</a><a href="#ch7-s10">10ChIP-seq（三）：下游分析——motif 怎么用，靶基因怎么找（S49–S55…</a><a href="#ch7-s11">11小结与老师的三个课后思考（S56–S59）</a><a href="#ch7-s12">12自测题：26 题，满分 100 分</a><a href="#ch7-s13">13答案与查漏补缺</a><a href="#ch7-s14">14一页纸速查表：考前 10 分钟看这个</a></nav>
 </div>
 <div class="wrap emb">
 <div class="big-banner">
@@ -16471,15 +16546,21 @@ Fraction of reads explained by "+-,-+": 0.0161
 <a href="#start" class="top" title="回到顶部">↑</a>
 
 
-</div></div>
-<div class="chapter" id="ch8"><div class="wrap">
+</div>
+</div>
+</div>
+</div>
+<div class="chapter" id="ch8">
+<div class="chapter-grid">
+<aside class="side-outline" aria-label="本章标题与目录"><div class="so-head"><div class="so-kicker">本章标题</div><div class="so-ch">第 8 章 · GWAS 全流程：变异分类 · LD · 质控 · 关联 · 展示</div></div><details class="so-fold" open><summary><span>📑 本章目录</span><span class="so-count">12 节 · 点击展开/收起</span></summary><nav class="so-links" aria-label="本章小节标题"><a href="#ch8-s0" data-target="ch8-s0"><span class="so-n">00</span><span class="so-t">学习地图：96 张幻灯片其实是一条流水线</span></a><a href="#ch8-s1" data-target="ch8-s1"><span class="so-n">01</span><span class="so-t">遗传变异及其基本性质：SNV、SNP 与 MAF</span></a><a href="#ch8-s2" data-target="ch8-s2"><span class="so-n">02</span><span class="so-t">连锁、交换与连锁不平衡：D / D′ / r² 三个公式</span></a><a href="#ch8-s3" data-target="ch8-s3"><span class="so-n">03</span><span class="so-t">为什么要做遗传关联研究：从个性化医疗到 CDCV</span></a><a href="#ch8-s4" data-target="ch8-s4"><span class="so-n">04</span><span class="so-t">研究对象与选样：表型怎么定、人怎么挑</span></a><a href="#ch8-s5" data-target="ch8-s5"><span class="so-n">05</span><span class="so-t">质控 QC：样本五项 + 位点四项 + HWE</span></a><a href="#ch8-s6" data-target="ch8-s6"><span class="so-n">06</span><span class="so-t">关联检验：三大遗传模型 → 列联表 → 回归</span></a><a href="#ch8-s7" data-target="ch8-s7"><span class="so-n">07</span><span class="so-t">假阳性的头号来源：群体分层与它的三层解法</span></a><a href="#ch8-s8" data-target="ch8-s8"><span class="so-n">08</span><span class="so-t">结果展示：Manhattan 图怎么读</span></a><a href="#ch8-s9" data-target="ch8-s9"><span class="so-n">09</span><span class="so-t">课件 ↔ 作业 9 实验：任务对照表</span></a><a href="#ch8-s10" data-target="ch8-s10"><span class="so-n">10</span><span class="so-t">自测题（10 题，先遮答案）</span></a><a href="#ch8-s11" data-target="ch8-s11"><span class="so-n">11</span><span class="so-t">速查卡：考前 10 分钟过一遍</span></a></nav></details><div class="so-foot"><a href="#book-toc">↑ 全书章节一览</a></div></aside>
+<div class="chapter-main">
+<div class="wrap chapter-top">
 <div class="ch-head">
   <div class="kicker">详细版 · 第 8 章 / 共 15 章</div>
   <h2><span class="chno">第 8 章</span><span>GWAS 全流程：变异分类 · LD · 质控 · 关联 · 展示</span></h2>
   <div class="meta">来源：作业8 · GWAS_2026.pdf（16 页）· 原拆解页 s0–s11</div>
 </div>
 <div class="focus-box"><div class="fb-title">🎯 期末重点 · 考点 · 难点（先看这一框，再读正文）</div><ul><li><b>必考：</b>SNV/SNP、MAF；<b>连锁不平衡 D、D′、r²</b>；Hardy-Weinberg 平衡（HWE）；GWAS 样本 QC（性别、杂合度、缺失率、重复/亲缘、PCA 分层）与位点 QC（call rate、HWE、MAF、单态位点）；三大遗传模型（加性/显性/隐性）与 logistic 回归；<b>群体分层</b>（PCA、Genomic Control λ、混合模型 EIGENSTRAT）；<b>QQ 图 / λ / Manhattan 图</b>；LD 标签 SNP。</li><li><b>常考题型：</b>单选/多选（公式与指标含义、QC 阈值）；简答（为什么要做 QC、群体分层怎么处理、Manhattan 图怎么看）；计算（D、D′、r² 或 2×2 列联表）。</li><li><b>易错难点：</b>GWAS 显著位点通常是「标签 SNP」不是因果变异；λ 接近 1 说明分层控制好，远大于 1 要校正；HWE 偏离在病例/对照中含义不同；样本重复与亲缘会让关联结果假阳性；MAF&lt;5% 的位点不适合常规 GWAS 芯片。</li></ul></div>
-<nav class="chtoc" aria-label="本章目录"><span class="chtoc-t">本章目录（点击跳转）</span><a href="#ch8-s0">00学习地图：96 张幻灯片其实是一条流水线</a><a href="#ch8-s1">01遗传变异及其基本性质：SNV、SNP 与 MAF</a><a href="#ch8-s2">02连锁、交换与连锁不平衡：D / D′ / r² 三个公式</a><a href="#ch8-s3">03为什么要做遗传关联研究：从个性化医疗到 CDCV</a><a href="#ch8-s4">04研究对象与选样：表型怎么定、人怎么挑</a><a href="#ch8-s5">05质控 QC：样本五项 + 位点四项 + HWE</a><a href="#ch8-s6">06关联检验：三大遗传模型 → 列联表 → 回归</a><a href="#ch8-s7">07假阳性的头号来源：群体分层与它的三层解法</a><a href="#ch8-s8">08结果展示：Manhattan 图怎么读</a><a href="#ch8-s9">09课件 ↔ 作业 9 实验：任务对照表</a><a href="#ch8-s10">10自测题（10 题，先遮答案）</a><a href="#ch8-s11">11速查卡：考前 10 分钟过一遍</a></nav>
 </div>
 <div class="wrap emb">
 <section class="sec" id="ch8-s0">
@@ -16888,15 +16969,21 @@ Fraction of reads explained by "+-,-+": 0.0161
 </section>
 
 
-</div></div>
-<div class="chapter" id="ch9"><div class="wrap">
+</div>
+</div>
+</div>
+</div>
+<div class="chapter" id="ch9">
+<div class="chapter-grid">
+<aside class="side-outline" aria-label="本章标题与目录"><div class="so-head"><div class="so-kicker">本章标题</div><div class="so-ch">第 9 章 · 遗传力与 Missing heritability（罕见变异 A 部分）</div></div><details class="so-fold" open><summary><span>📑 本章目录</span><span class="so-count">6 节 · 点击展开/收起</span></summary><nav class="so-links" aria-label="本章小节标题"><a href="#ch9-s0" data-target="ch9-s0"><span class="so-n">00</span><span class="so-t">学习地图：三份课件是一条因果链</span></a><a href="#ch9-s1" data-target="ch9-s1"><span class="so-n">·</span><span class="so-t">A1遗传力：把"像不像"变成一个可以算的数</span></a><a href="#ch9-s2" data-target="ch9-s2"><span class="so-n">·</span><span class="so-t">A2SNP-based 遗传力：两位点身高模型</span></a><a href="#ch9-s3" data-target="ch9-s3"><span class="so-n">·</span><span class="so-t">A3Missing heritability：GWAS 之后剩下的缺口</span></a><a href="#ch9-s4" data-target="ch9-s4"><span class="so-n">·</span><span class="so-t">A4GATK 与预处理速览：把 FASTQ 变成可信的 VCF</span></a><a href="#ch9-s5" data-target="ch9-s5"><span class="so-n">·</span><span class="so-t">A5A 部分收口：与作业 10 实验的对齐</span></a></nav></details><div class="so-foot"><a href="#book-toc">↑ 全书章节一览</a></div></aside>
+<div class="chapter-main">
+<div class="wrap chapter-top">
 <div class="ch-head">
   <div class="kicker">详细版 · 第 9 章 / 共 15 章</div>
   <h2><span class="chno">第 9 章</span><span>遗传力与 Missing heritability（罕见变异 A 部分）</span></h2>
   <div class="meta">来源：作业9 · rare_variants_2026.pdf（P3–P42，17 页×）· 原拆解页 A1–A5（s0–s5）</div>
 </div>
 <div class="focus-box"><div class="fb-title">🎯 期末重点 · 考点 · 难点（先看这一框，再读正文）</div><ul><li><b>必考：</b>遗传力 <b>h² = Vg / Vp</b>（广义 vs 狭义）；同卵/异卵双生子与亲缘系数；<b>SNP-based 遗传力</b>（GREML / LDSC）；两位点身高模型；<b>Missing heritability</b> 的原因（罕见变异、结构变异、上位效应、基因-环境交互、表观遗传、LD 不完全、测量误差）；罕见变异阈值（MAF &lt; 1% 或 &lt; 0.5%）；常见变异效应小。</li><li><b>常考题型：</b>单选/多选（遗传力计算/含义）；简答（GWAS 发现的位点只能解释一小部分遗传力，为什么？）；论述（罕见变异为什么成为下一个突破口）。</li><li><b>易错难点：</b>h² 是群体概念，不是个体「命中率」；SNP 遗传力用的是常见变异数组，低估总遗传力；罕见变异单个效应可能大但频率低、检验效力不足；「missing」不等于不存在，而是方法/数据没抓到。</li></ul></div>
-<nav class="chtoc" aria-label="本章目录"><span class="chtoc-t">本章目录（点击跳转）</span><a href="#ch9-s0">00学习地图：三份课件是一条因果链</a><a href="#ch9-s1">A1遗传力：把"像不像"变成一个可以算的数</a><a href="#ch9-s2">A2SNP-based 遗传力：两位点身高模型</a><a href="#ch9-s3">A3Missing heritability：GWAS 之后剩下的缺口</a><a href="#ch9-s4">A4GATK 与预处理速览：把 FASTQ 变成可信的 VCF</a><a href="#ch9-s5">A5A 部分收口：与作业 10 实验的对齐</a></nav>
 </div>
 <div class="wrap emb">
 <section class="sec" id="ch9-s0">
@@ -17060,15 +17147,21 @@ Fraction of reads explained by "+-,-+": 0.0161
 </section>
 
 
-</div></div>
-<div class="chapter" id="ch10"><div class="wrap">
+</div>
+</div>
+</div>
+</div>
+<div class="chapter" id="ch10">
+<div class="chapter-grid">
+<aside class="side-outline" aria-label="本章标题与目录"><div class="so-head"><div class="so-kicker">本章标题</div><div class="so-ch">第 10 章 · 测序数据预处理与 GATK 变异检测全流程</div></div><details class="so-fold" open><summary><span>📑 本章目录</span><span class="so-count">11 节 · 点击展开/收起</span></summary><nav class="so-links" aria-label="本章小节标题"><a href="#ch10-s0" data-target="ch10-s0"><span class="so-n">00</span><span class="so-t">学习地图：一条流水线，两个思考题</span></a><a href="#ch10-s1" data-target="ch10-s1"><span class="so-n">01</span><span class="so-t">任务 0：数据与软件</span></a><a href="#ch10-s2" data-target="ch10-s2"><span class="so-n">02</span><span class="so-t">任务 1：fastp 质控（Data QC）</span></a><a href="#ch10-s3" data-target="ch10-s3"><span class="so-n">03</span><span class="so-t">任务 2–3：比对与排序（BWA-MEM + samtools）</span></a><a href="#ch10-s4" data-target="ch10-s4"><span class="so-n">04</span><span class="so-t">任务 4：标记/去除 PCR 重复（Picard）</span></a><a href="#ch10-s5" data-target="ch10-s5"><span class="so-n">05</span><span class="so-t">任务 5：BQSR 三步（RG → BaseRecalibrator → ApplyBQSR）</span></a><a href="#ch10-s6" data-target="ch10-s6"><span class="so-n">06</span><span class="so-t">任务 6：变异检测（HaplotypeCaller）</span></a><a href="#ch10-s7" data-target="ch10-s7"><span class="so-n">07</span><span class="so-t">实测数字对照：你报告里的真实结果</span></a><a href="#ch10-s8" data-target="ch10-s8"><span class="so-n">08</span><span class="so-t">踩坑记录：答辩与简答的加分素材</span></a><a href="#ch10-s9" data-target="ch10-s9"><span class="so-n">09</span><span class="so-t">自测题（8 题，先遮答案）</span></a><a href="#ch10-s10" data-target="ch10-s10"><span class="so-n">10</span><span class="so-t">速查卡：命令链与关键参数</span></a></nav></details><div class="so-foot"><a href="#book-toc">↑ 全书章节一览</a></div></aside>
+<div class="chapter-main">
+<div class="wrap chapter-top">
 <div class="ch-head">
   <div class="kicker">详细版 · 第 10 章 / 共 15 章</div>
   <h2><span class="chno">第 10 章</span><span>测序数据预处理与 GATK 变异检测全流程</span></h2>
   <div class="meta">来源：作业7 · GATK 实验/课件 · 原拆解页 s0–s10</div>
 </div>
 <div class="focus-box"><div class="fb-title">🎯 期末重点 · 考点 · 难点（先看这一框，再读正文）</div><ul><li><b>必考：</b>GATK 12 步命令链：fastp 质控 → BWA-MEM 比对 → samtools sort/index → Picard MarkDuplicates 去重 → AddOrReplaceReadGroups → BaseRecalibrator / ApplyBQSR → HaplotypeCaller 变异检测 → SelectVariants → VariantFiltration（或 VQSR）；<b>BQSR 的原理与不能校正的对象</b>；为什么去重只去 PCR 重复；GVCF 与联合分型。</li><li><b>常考题型：</b>单选/多选（命令顺序、参数作用）；简答（BQSR 是什么、为什么需要 Read Group、HaplotypeCaller 与位点逐碱基 caller 的区别）；论述（写完整 GATK 流程、解释实测数字）。</li><li><b>易错难点：</b>BQSR 只校正碱基质量系统性偏差，<b>不能修正变异位点/indel 附近、不能修复比对错误</b>；MarkDuplicates 去的是同一位置同方向的 PCR 重复，不去自然重复；排序/index 是后续步骤的前提；VCF 过滤（硬过滤 vs VQSR）与真/假阳性评估。</li></ul></div>
-<nav class="chtoc" aria-label="本章目录"><span class="chtoc-t">本章目录（点击跳转）</span><a href="#ch10-s0">00学习地图：一条流水线，两个思考题</a><a href="#ch10-s1">01任务 0：数据与软件</a><a href="#ch10-s2">02任务 1：fastp 质控（Data QC）</a><a href="#ch10-s3">03任务 2–3：比对与排序（BWA-MEM + samtools）</a><a href="#ch10-s4">04任务 4：标记/去除 PCR 重复（Picard）</a><a href="#ch10-s5">05任务 5：BQSR 三步（RG → BaseRecalibrator → Apply…</a><a href="#ch10-s6">06任务 6：变异检测（HaplotypeCaller）</a><a href="#ch10-s7">07实测数字对照：你报告里的真实结果</a><a href="#ch10-s8">08踩坑记录：答辩与简答的加分素材</a><a href="#ch10-s9">09自测题（8 题，先遮答案）</a><a href="#ch10-s10">10速查卡：命令链与关键参数</a></nav>
 </div>
 <div class="wrap emb">
 <section class="sec" id="ch10-s0">
@@ -17318,15 +17411,21 @@ Fraction of reads explained by "+-,-+": 0.0161
 </section>
 
 
-</div></div>
-<div class="chapter" id="ch11"><div class="wrap">
+</div>
+</div>
+</div>
+</div>
+<div class="chapter" id="ch11">
+<div class="chapter-grid">
+<aside class="side-outline" aria-label="本章标题与目录"><div class="so-head"><div class="so-kicker">本章标题</div><div class="so-ch">第 11 章 · 遗传变异注释：从 VCF 到功能证据</div></div><details class="so-fold" open><summary><span>📑 本章目录</span><span class="so-count">6 节 · 点击展开/收起</span></summary><nav class="so-links" aria-label="本章小节标题"><a href="#ch11-s6" data-target="ch11-s6"><span class="so-n">·</span><span class="so-t">B1变异注释：两层信息、五类证据</span></a><a href="#ch11-s7" data-target="ch11-s7"><span class="so-n">·</span><span class="so-t">B2人群等位基因频率数据库：一条演进线</span></a><a href="#ch11-s8" data-target="ch11-s8"><span class="so-n">·</span><span class="so-t">B3三大变异·疾病数据库：dbSNP / COSMIC / ClinVar</span></a><a href="#ch11-s9" data-target="ch11-s9"><span class="so-n">·</span><span class="so-t">B4基因位置注释与变异类型优先级</span></a><a href="#ch11-s10" data-target="ch11-s10"><span class="so-n">·</span><span class="so-t">B5错义变异有害性预测：从氨基酸到机器学习</span></a><a href="#ch11-s11" data-target="ch11-s11"><span class="so-n">·</span><span class="so-t">B6ANNOVAR：优先级系统与实操</span></a></nav></details><div class="so-foot"><a href="#book-toc">↑ 全书章节一览</a></div></aside>
+<div class="chapter-main">
+<div class="wrap chapter-top">
 <div class="ch-head">
   <div class="kicker">详细版 · 第 11 章 / 共 15 章</div>
   <h2><span class="chno">第 11 章</span><span>遗传变异注释：从 VCF 到功能证据</span></h2>
   <div class="meta">来源：作业9 · variants_annotation_2026.pdf（P10–P59）· 原拆解页 B1–B6（s6–s11）</div>
 </div>
 <div class="focus-box"><div class="fb-title">🎯 期末重点 · 考点 · 难点（先看这一框，再读正文）</div><ul><li><b>必考：</b>变异注释两层信息（<b>基因位置 + 功能效应</b>）；五类证据（人群频率、基因/疾病数据库、位置与变异类型、有害性预测、保守性）；人群频率数据库演进（dbSNP → HapMap/1000G → ExAC → gnomAD）；疾病数据库（OMIM、<b>COSMIC</b> 体细胞肿瘤、<b>ClinVar</b> 致病性）；<b>LOF</b> 类型（stop-gained、frameshift、splice-site、start-lost）；错义预测 <b>PolyPhen2 / SIFT / CADD / REVEL</b>；<b>PhyloP</b> 保守性；<b>ANNOVAR 优先级</b>（exonic &gt; splicing &gt; ncRNA &gt; UTR &gt; intronic &gt; intergenic）与 wANNOVAR。</li><li><b>常考题型：</b>单选/多选（数据库用途、优先级排序）；简答（怎么判断一个变异是否致病、注释包含哪些信息）；论述（给一个 VCF 写注释与筛选流程）。</li><li><b>易错难点：</b>dbSNP 只说明「是否已报道」不代表致病；COSMIC 是肿瘤体细胞数据库，ClinVar 是临床致病变异；PolyPhen2 用 HumDiv/HumVar、Probably damaging / Possibly damaging / Benign 三档；ANNOVAR 按最严重的效应归类；同义突变也可能影响剪接（不能一口咬定无害）。</li></ul></div>
-<nav class="chtoc" aria-label="本章目录"><span class="chtoc-t">本章目录（点击跳转）</span><a href="#ch11-s6">B1变异注释：两层信息、五类证据</a><a href="#ch11-s7">B2人群等位基因频率数据库：一条演进线</a><a href="#ch11-s8">B3三大变异·疾病数据库：dbSNP / COSMIC / ClinVar</a><a href="#ch11-s9">B4基因位置注释与变异类型优先级</a><a href="#ch11-s10">B5错义变异有害性预测：从氨基酸到机器学习</a><a href="#ch11-s11">B6ANNOVAR：优先级系统与实操</a></nav>
 </div>
 <div class="wrap emb">
 <section class="sec" id="ch11-s6">
@@ -17495,15 +17594,21 @@ Fraction of reads explained by "+-,-+": 0.0161
 </section>
 
 
-</div></div>
-<div class="chapter" id="ch12"><div class="wrap">
+</div>
+</div>
+</div>
+</div>
+<div class="chapter" id="ch12">
+<div class="chapter-grid">
+<aside class="side-outline" aria-label="本章标题与目录"><div class="so-head"><div class="so-kicker">本章标题</div><div class="so-ch">第 12 章 · 罕见变异关联与结构变异（罕见变异 B 部分 + 结构变异）</div></div><details class="so-fold" open><summary><span>📑 本章目录</span><span class="so-count">8 节 · 点击展开/收起</span></summary><nav class="so-links" aria-label="本章小节标题"><a href="#ch12-s12" data-target="ch12-s12"><span class="so-n">·</span><span class="so-t">B7为什么研究罕见变异：理由、界值与样本量公式</span></a><a href="#ch12-s13" data-target="ch12-s13"><span class="so-n">·</span><span class="so-t">B8基因水平检验：Burden / SKAT / SKAT-O</span></a><a href="#ch12-s14" data-target="ch12-s14"><span class="so-n">·</span><span class="so-t">B9病例对照失衡与稳健检验（2021）</span></a><a href="#ch12-s15" data-target="ch12-s15"><span class="so-n">·</span><span class="so-t">B10家系实例：从 VCF 到 NASP 的完整路线</span></a><a href="#ch12-s16" data-target="ch12-s16"><span class="so-n">·</span><span class="so-t">C1结构变异：定义、类型与疾病</span></a><a href="#ch12-s17" data-target="ch12-s17"><span class="so-n">·</span><span class="so-t">C2结构变异检测方法演进：从显微镜到长读长</span></a><a href="#ch12-s18" data-target="ch12-s18"><span class="so-n">12</span><span class="so-t">自测题（14 题，先遮答案）</span></a><a href="#ch12-s19" data-target="ch12-s19"><span class="so-n">13</span><span class="so-t">速查卡：考前 10 分钟过一遍</span></a></nav></details><div class="so-foot"><a href="#book-toc">↑ 全书章节一览</a></div></aside>
+<div class="chapter-main">
+<div class="wrap chapter-top">
 <div class="ch-head">
   <div class="kicker">详细版 · 第 12 章 / 共 15 章</div>
   <h2><span class="chno">第 12 章</span><span>罕见变异关联与结构变异（罕见变异 B 部分 + 结构变异）</span></h2>
   <div class="meta">来源：作业9 · rare_variants_2026.pdf（P60–P114）+ cnv_2026.pdf（P1–P24）· 原拆解页 B7–C2（s12–s19）</div>
 </div>
 <div class="focus-box"><div class="fb-title">🎯 期末重点 · 考点 · 难点（先看这一框，再读正文）</div><ul><li><b>必考：</b>为什么研究罕见变异（常见变异效应小、missing heritability；MAF 阈值、样本量公式）；<b>Burden 检验</b>（collapse：变异计数/权重，假设同向效应，易被双向效应抵消）；<b>SKAT</b>（方差组分检验，允许双向/不同大小效应）；<b>SKAT-O</b>（两者最优组合）；病例对照失衡/分层与稳健检验；家系分析（de novo、共分离）；<b>结构变异 SV</b> 类型（缺失 DEL、重复 DUP、倒位 INV、插入 INS、易位 TRA；CNV）；疾病例子 <b>CML t(9;22) BCR-ABL</b>；检测演进：显微镜 → aCGH/SNP array（PennCNV：RD+BAF）→ 二代 PE/RD/SR → 长读长。</li><li><b>常考题型：</b>单选/多选（Burden vs SKAT、SV 类型、技术配对）；简答（Burden 与 SKAT 区别、为什么罕见变异要用基因水平检验、SV 怎么检测）；论述（综合案例：罕见变异关联流程 / SV 检测方法比较）。</li><li><b>易错难点：</b>Burden 对双向效应不敏感（会相互抵消），SKAT 允许双向；罕见变异不能做单个位点检验（效力不够）→ 按基因/区域聚合；SV 不止 CNV（还有倒位、易位、平衡变异）；二代短读长对重复区/SV 的断裂点解析不如长读长；aCGH 测不到平衡易位。</li></ul></div>
-<nav class="chtoc" aria-label="本章目录"><span class="chtoc-t">本章目录（点击跳转）</span><a href="#ch12-s12">B7为什么研究罕见变异：理由、界值与样本量公式</a><a href="#ch12-s13">B8基因水平检验：Burden / SKAT / SKAT-O</a><a href="#ch12-s14">B9病例对照失衡与稳健检验（2021）</a><a href="#ch12-s15">B10家系实例：从 VCF 到 NASP 的完整路线</a><a href="#ch12-s16">C1结构变异：定义、类型与疾病</a><a href="#ch12-s17">C2结构变异检测方法演进：从显微镜到长读长</a><a href="#ch12-s18">12自测题（14 题，先遮答案）</a><a href="#ch12-s19">13速查卡：考前 10 分钟过一遍</a></nav>
 </div>
 <div class="wrap emb">
 <section class="sec" id="ch12-s12">
@@ -17762,15 +17867,21 @@ Fraction of reads explained by "+-,-+": 0.0161
 </section>
 
 
-</div></div>
-<div class="chapter" id="ch13"><div class="wrap">
+</div>
+</div>
+</div>
+</div>
+<div class="chapter" id="ch13">
+<div class="chapter-grid">
+<aside class="side-outline" aria-label="本章标题与目录"><div class="so-head"><div class="so-kicker">本章标题</div><div class="so-ch">第 13 章 · 核小体定位与组蛋白修饰（W12）</div></div><details class="so-fold" open><summary><span>📑 本章目录</span><span class="so-count">19 节 · 点击展开/收起</span></summary><nav class="so-links" aria-label="本章小节标题"><a href="#ch13-s0" data-target="ch13-s0"><span class="so-n">00</span><span class="so-t">学习地图：这一讲到底在讲什么</span></a><a href="#ch13-s1" data-target="ch13-s1"><span class="so-n">01</span><span class="so-t">开场三问：为什么同样的 DNA，能演出不同的细胞人生？</span></a><a href="#ch13-s2" data-target="ch13-s2"><span class="so-n">02</span><span class="so-t">核小体基础：DNA 的“第一个收纳盒”</span></a><a href="#ch13-s3" data-target="ch13-s3"><span class="so-n">03</span><span class="so-t">核小体的生命周期：什么时候“消失”，什么时候“回来”</span></a><a href="#ch13-s4" data-target="ch13-s4"><span class="so-n">04</span><span class="so-t">怎么测核小体位置：MNase-seq 实验策略</span></a><a href="#ch13-s5" data-target="ch13-s5"><span class="so-n">05</span><span class="so-t">TF 结合如何改变核小体定位：把“线轴”挤开</span></a><a href="#ch13-s6" data-target="ch13-s6"><span class="so-n">06</span><span class="so-t">组蛋白修饰的命名：看到 H3K4me3 不再发怵</span></a><a href="#ch13-s7" data-target="ch13-s7"><span class="so-n">07</span><span class="so-t">Writer / Reader / Eraser：谁写、谁读、谁擦</span></a><a href="#ch13-s8" data-target="ch13-s8"><span class="so-n">08</span><span class="so-t">核小体定位 vs 组蛋白修饰 ChIP-seq：同样测核小体，差在哪？</span></a><a href="#ch13-s9" data-target="ch13-s9"><span class="so-n">09</span><span class="so-t">组蛋白修饰与转录的关系：五类“便签”各管什么</span></a><a href="#ch13-s10" data-target="ch13-s10"><span class="so-n">10</span><span class="so-t">组蛋白修饰与 TF binding 的“相互成就”</span></a><a href="#ch13-s11" data-target="ch13-s11"><span class="so-n">11</span><span class="so-t">两个经典应用：找出“正在表达的新基因”与“双价基因”</span></a><a href="#ch13-s12" data-target="ch13-s12"><span class="so-n">12</span><span class="so-t">常规增强子 vs 超级增强子：小喇叭与“音响阵列”</span></a><a href="#ch13-s13" data-target="ch13-s13"><span class="so-n">13</span><span class="so-t">组蛋白修饰 ChIP-seq：标准流程与个性化下游</span></a><a href="#ch13-s14" data-target="ch13-s14"><span class="so-n">14</span><span class="so-t">课后思考：CUT&RUN 数据分析中，deduplication 是必须的吗？</span></a><a href="#ch13-s15" data-target="ch13-s15"><span class="so-n">15</span><span class="so-t">实验十：三种修饰在 IGV 里长什么样 + BEDTools / WIG</span></a><a href="#ch13-s16" data-target="ch13-s16"><span class="so-n">16</span><span class="so-t">自测题：12 题，检查你是不是真的懂了</span></a><a href="#ch13-s17" data-target="ch13-s17"><span class="so-n">17</span><span class="so-t">答案与查漏补缺</span></a><a href="#ch13-s18" data-target="ch13-s18"><span class="so-n">18</span><span class="so-t">一页纸速查表（考前 3 分钟）</span></a></nav></details><div class="so-foot"><a href="#book-toc">↑ 全书章节一览</a></div></aside>
+<div class="chapter-main">
+<div class="wrap chapter-top">
 <div class="ch-head">
   <div class="kicker">详细版 · 第 13 章 / 共 15 章</div>
   <h2><span class="chno">第 13 章</span><span>核小体定位与组蛋白修饰（W12）</span></h2>
   <div class="meta">来源：作业10 · w12.NucleosomePos &amp; HistoneModification.pdf（W12，11-30/12-01，PDF 13 页）· 按课件逐页拆解 + 31 张课件原图 + 12 道自测（新写）</div>
 </div>
 <div class="focus-box"><div class="fb-title">🎯 期末重点 · 考点 · 难点（先看这一框，再读正文）</div><ul><li><b>必考：</b>核小体核心 <b>146 bp</b> DNA 缠绕组蛋白八聚体（2×H2A/H2B/H3/H4）1.65 圈 + <b>linker DNA</b>（几十 bp）；核小体定位/占位/驱逐（eviction）/滑动（sliding）/变体替换（ATP 依赖重塑复合物）；<b>MNase-seq</b>（优先切裸露 linker DNA，取 140–200 bp 单核小体 DNA）；TSS 附近 TF 挤走核小体 → Nucleosome Array → 预测 TF binding；命名 H3K4me3；<b>writer / reader / eraser</b>；<b>五类组蛋白标记</b>：H3K4me3/me2 启动子、H3K4me1/me2 增强子、H3K27ac/H3/H4ac 完全活跃、H3K36me3/H3K79me3 基因体、H3K27me3 启动子 CGI、H3K9me3 重复序列；<b>双价基因</b>（H3K4me3 + H3K27me3、干细胞多能性）；<b>超级增强子</b>（≥3 个增强子聚集、H3K27ac 宽而密、BRD4/MED1、细胞身份基因）vs 常规增强子；<b>ChIP-seq</b> 流程（--broad、FRiP 10–15%、H3K27ac 可推表达、TF peak 不能、Cistrome、ChIPseeker/GREAT）；<b>CUT&amp;RUN（pA-MNase）vs CUT&amp;Tag（pA-Tn5）</b>；ChIP-seq 多样本 normalization 与 global change（spike-in / dynamic peaks / 专用算法）。</li><li><b>常考题型：</b>单选/多选（核小体数字、修饰位点-功能配对、writer/reader/eraser、ChIP-seq 参数与指标）；简答（MNase-seq 原理、核小体定位与 TF 结合、双价基因、超级增强子、CUT&amp;RUN 与 CUT&amp;Tag 区别）；论述（ChIP-seq 实验设计与差异分析）。</li><li><b>易错难点：</b>核小体核心 DNA 是 <b>146 bp</b>（不是 147）；MNase 优先切 linker、取 150–200 bp；H3K27ac 与 H3K27me3 一位之差、功能相反；H3K4me1/me2 对应增强子、H3K4me3 对应启动子；CUT&amp;RUN 用 <b>pA-MNase</b>、CUT&amp;Tag 用 <b>pA-Tn5</b>（W13A 澄清，别记反）；ChIP-seq 测的是“全量核小体/染色质片段”，抗体抓的是修饰子集，信噪比不同。</li></ul></div>
-<nav class="chtoc" aria-label="本章目录"><span class="chtoc-t">本章目录（点击跳转）</span><a href="#ch13-s0">00学习地图：这一讲到底在讲什么</a><a href="#ch13-s1">01开场三问：为什么同样的 DNA，能演出不同的细胞人生？</a><a href="#ch13-s2">02核小体基础：DNA 的“第一个收纳盒”</a><a href="#ch13-s3">03核小体的生命周期：什么时候“消失”，什么时候“回来”</a><a href="#ch13-s4">04怎么测核小体位置：MNase-seq 实验策略</a><a href="#ch13-s5">05TF 结合如何改变核小体定位：把“线轴”挤开</a><a href="#ch13-s6">06组蛋白修饰的命名：看到 H3K4me3 不再发怵</a><a href="#ch13-s7">07Writer / Reader / Eraser：谁写、谁读、谁擦</a><a href="#ch13-s8">08核小体定位 vs 组蛋白修饰 ChIP-seq：同样测核小体，差在哪？</a><a href="#ch13-s9">09组蛋白修饰与转录的关系：五类“便签”各管什么</a><a href="#ch13-s10">10组蛋白修饰与 TF binding 的“相互成就”</a><a href="#ch13-s11">11两个经典应用：找出“正在表达的新基因”与“双价基因”</a><a href="#ch13-s12">12常规增强子 vs 超级增强子：小喇叭与“音响阵列”</a><a href="#ch13-s13">13组蛋白修饰 ChIP-seq：标准流程与个性化下游</a><a href="#ch13-s14">14课后思考：CUT&RUN 数据分析中，deduplication 是必须的吗？</a><a href="#ch13-s15">15实验十：三种修饰在 IGV 里长什么样 + BEDTools / WIG</a><a href="#ch13-s16">16自测题：12 题，检查你是不是真的懂了</a><a href="#ch13-s17">17答案与查漏补缺</a><a href="#ch13-s18">18一页纸速查表（考前 3 分钟）</a></nav>
 </div>
 <div class="wrap emb">
 
@@ -18536,15 +18647,21 @@ Fraction of reads explained by "+-,-+": 0.0161
   </div>
 </section>
 
-</div></div>
-<div class="chapter" id="ch14"><div class="wrap">
+</div>
+</div>
+</div>
+</div>
+<div class="chapter" id="ch14">
+<div class="chapter-grid">
+<aside class="side-outline" aria-label="本章标题与目录"><div class="so-head"><div class="so-kicker">本章标题</div><div class="so-ch">第 14 章 · 染色质可及性 · 三维基因组 · DNA 甲基化（W13）</div></div><details class="so-fold" open><summary><span>📑 本章目录</span><span class="so-count">25 节 · 点击展开/收起</span></summary><nav class="so-links" aria-label="本章小节标题"><a href="#ch14-s0" data-target="ch14-s0"><span class="so-n">00</span><span class="so-t">学习地图：两份课件、一条主线</span></a><a href="#ch14-s1" data-target="ch14-s1"><span class="so-n">01</span><span class="so-t">表观调控总论：细胞核里的“硬盘 / 字典 / 协同办公”</span></a><a href="#ch14-s2" data-target="ch14-s2"><span class="so-n">02</span><span class="so-t">染色质可及性（一）：DNase-seq 与 DHS</span></a><a href="#ch14-s3" data-target="ch14-s3"><span class="so-n">03</span><span class="so-t">DNase I vs MNase，以及“DNase 足迹”</span></a><a href="#ch14-s4" data-target="ch14-s4"><span class="so-n">04</span><span class="so-t">染色质可及性（二）：ATAC-seq——用小“剪刀”Tn5 一步到位</span></a><a href="#ch14-s5" data-target="ch14-s5"><span class="so-n">05</span><span class="so-t">DNase-seq vs ATAC-seq：相同点与不同点</span></a><a href="#ch14-s6" data-target="ch14-s6"><span class="so-n">06</span><span class="so-t">ATAC-seq / DNase-seq 分析流程与下游分析</span></a><a href="#ch14-s7" data-target="ch14-s7"><span class="so-n">07</span><span class="so-t">课后思考：CUT&RUN vs CUT&Tag 怎么选？</span></a><a href="#ch14-s8" data-target="ch14-s8"><span class="so-n">08</span><span class="so-t">三维基因组（一）：为什么“离得远”也可能“靠得近”</span></a><a href="#ch14-s9" data-target="ch14-s9"><span class="so-n">09</span><span class="so-t">三维基因组（二）：FISH、3C、4C、5C</span></a><a href="#ch14-s10" data-target="ch14-s10"><span class="so-n">10</span><span class="so-t">三维基因组（三）：Hi-C、Capture Hi-C、ChIA-PET</span></a><a href="#ch14-s11" data-target="ch14-s11"><span class="so-n">11</span><span class="so-t">Hi-C 数据长什么样：矩阵、热图与三个分辨率层级</span></a><a href="#ch14-s12" data-target="ch14-s12"><span class="so-n">12</span><span class="so-t">Chromatin loops：Cohesin 挤环、CTCF 当门挡</span></a><a href="#ch14-s13" data-target="ch14-s13"><span class="so-n">13</span><span class="so-t">TAD：基因组三维结构的“基本单元”</span></a><a href="#ch14-s14" data-target="ch14-s14"><span class="so-n">14</span><span class="so-t">Chromatin Compartments：A/B 区室与区室切换</span></a><a href="#ch14-s15" data-target="ch14-s15"><span class="so-n">15</span><span class="so-t">DNA 甲基化（一）：5mC 从哪来、到哪去</span></a><a href="#ch14-s16" data-target="ch14-s16"><span class="so-n">16</span><span class="so-t">DNA 甲基化（二）：哺乳动物里的功能与发育两次“重编程”</span></a><a href="#ch14-s17" data-target="ch14-s17"><span class="so-n">17</span><span class="so-t">DNA 甲基化（三）：基因组分布与 CpG 岛</span></a><a href="#ch14-s18" data-target="ch14-s18"><span class="so-n">18</span><span class="so-t">DNA 甲基化与癌症：一高三低，外加 CTCF 位点可能题型：简答 / 多选（四种经典机制）</span></a><a href="#ch14-s19" data-target="ch14-s19"><span class="so-n">19</span><span class="so-t">DNA 甲基化检测（一）：MRE-seq、MeDIP-seq、MBD-seq</span></a><a href="#ch14-s20" data-target="ch14-s20"><span class="so-n">20</span><span class="so-t">DNA 甲基化检测（二）：亚硫酸氢盐、WGBS / RRBS、芯片与三代直接读取</span></a><a href="#ch14-s21" data-target="ch14-s21"><span class="so-n">21</span><span class="so-t">DNA 甲基化数据分析：MRE/MeDIP/MBD 流程与 Bisulfite 流程</span></a><a href="#ch14-s22" data-target="ch14-s22"><span class="so-n">22</span><span class="so-t">自测题：14 题，检查你是不是真的懂了</span></a><a href="#ch14-s23" data-target="ch14-s23"><span class="so-n">23</span><span class="so-t">答案与查漏补缺</span></a><a href="#ch14-s24" data-target="ch14-s24"><span class="so-n">24</span><span class="so-t">一页纸速查表（考前 3 分钟）</span></a></nav></details><div class="so-foot"><a href="#book-toc">↑ 全书章节一览</a></div></aside>
+<div class="chapter-main">
+<div class="wrap chapter-top">
 <div class="ch-head">
   <div class="kicker">详细版 · 第 14 章 / 共 15 章</div>
   <h2><span class="chno">第 14 章</span><span>染色质可及性 · 三维基因组 · DNA 甲基化（W13）</span></h2>
   <div class="meta">来源：作业11 · w13.ChrAcc &amp; 3Dgenome.pdf（12 页）+ w13.DNA_methylation.pdf（11 页）（W13A+W13B，12-08）· 按课件逐页拆解 + 54 张课件原图 + 14 道自测（新写）</div>
 </div>
 <div class="focus-box"><div class="fb-title">🎯 期末重点 · 考点 · 难点（先看这一框，再读正文）</div><ul><li><b>必考：</b><b>DNase-seq vs ATAC-seq</b>（DNase I 切割开放区 vs Tn5 一步打断+加接头；DNase 50–200 bp、ATAC 少步骤低细胞量、线粒体 reads 常占 20%–50%；DNase footprint 与 A/T 切割偏好可达 300 倍；ATAC 强制去重、FRiP &gt;20%、TSS enrichment ≥7、线粒体 &gt;50% 提示失败）；<b>CUT&amp;RUN（pA-MNase）vs CUT&amp;Tag（pA-Tn5）</b>；<b>3D 基因组层级</b>：染色体疆域 → A/B 区室 → TAD（~0.1–1 Mb、保守）→ 染色质环（kb）；<b>Hi-C &amp; 3C/4C/5C/Capture Hi-C/ChIA-PET</b> 各自抓什么；<b>Cohesin 耗 ATP 挤出 DNA 环</b>，遇方向相对的 CTCF 位点被挡住形成环/绝缘子；TAD 保守而 A/B 区室可切换；<b>DNA 甲基化</b>：5mC、DNMT1 维持、DNMT3 从头、<b>TET 主动去甲基化（不依赖复制）</b>、被动去甲基化靠复制稀释；基因组分布（60–90% CpG 甲基化多在重复序列/基因间区，CGI 多数非甲基化，约 70% 启动子在 CGI）；<b>癌症四机制</b>（CGI 高甲基化沉默抑癌基因、CGI 低甲基化激活癌基因、转座子低甲基化、CTCF 位点高甲基化）；检测技术：<b>MRE-seq、MeDIP-seq（5mC 抗体抓单链）、MBD-seq（MBD 蛋白抓双链、只抓高甲基化不抓半甲基化）、WGBS（金标准，2 重复 30×）、RRBS、芯片 27K/450K/EPIC/EPICv2、PacBio/Nanopore 直接读</b>；亚硫酸氢盐流程（λ DNA 转化率 &gt;99.5%、M-bias、去 C&gt;T SNP、去重）；DMR 工具与 MethylSeekR 四态 UMR/LMR/PMR/FMR。</li><li><b>常考题型：</b>单选/多选（DNase vs ATAC、3C 系列、MeDIP vs MBD、甲基转移酶/去甲基化酶、芯片年份与位点数）；简答（ATAC 与 DNase 异同、Hi-C 流程、TAD/CTCF/环挤出、WGBS 步骤与质控、肿瘤甲基化改变）；论述（综合案例 1/2：甲基化分布、WGBS 转化率与 C&gt;T SNP）。</li><li><b>易错难点：</b>DNase I 切的是开放区、Tn5 是“打断+加接头”一步；MeDIP 用抗体（抓 5mC，单链）、MBD 用蛋白（抓双链，只高甲基化、不抓半甲基化），二者都<b>不是单碱基分辨率</b>、不覆盖低甲基化区；TET 主动去甲基化不依赖复制，被动去甲基化依赖复制稀释；启动子 CGI 高甲基化→沉默，基因体高甲基化常是正常转录标志；H3K27ac 活跃 vs H3K27me3 抑制；TAD 跨细胞类型保守，A/B 区室可切换。</li></ul></div>
-<nav class="chtoc" aria-label="本章目录"><span class="chtoc-t">本章目录（点击跳转）</span><a href="#ch14-s0">00学习地图：两份课件、一条主线</a><a href="#ch14-s1">01表观调控总论：细胞核里的“硬盘 / 字典 / 协同办公”</a><a href="#ch14-s2">02染色质可及性（一）：DNase-seq 与 DHS</a><a href="#ch14-s3">03DNase I vs MNase，以及“DNase 足迹”</a><a href="#ch14-s4">04染色质可及性（二）：ATAC-seq——用小“剪刀”Tn5 一步到位</a><a href="#ch14-s5">05DNase-seq vs ATAC-seq：相同点与不同点</a><a href="#ch14-s6">06ATAC-seq / DNase-seq 分析流程与下游分析</a><a href="#ch14-s7">07课后思考：CUT&RUN vs CUT&Tag 怎么选？</a><a href="#ch14-s8">08三维基因组（一）：为什么“离得远”也可能“靠得近”</a><a href="#ch14-s9">09三维基因组（二）：FISH、3C、4C、5C</a><a href="#ch14-s10">10三维基因组（三）：Hi-C、Capture Hi-C、ChIA-PET</a><a href="#ch14-s11">11Hi-C 数据长什么样：矩阵、热图与三个分辨率层级</a><a href="#ch14-s12">12Chromatin loops：Cohesin 挤环、CTCF 当门挡</a><a href="#ch14-s13">13TAD：基因组三维结构的“基本单元”</a><a href="#ch14-s14">14Chromatin Compartments：A/B 区室与区室切换</a><a href="#ch14-s15">15DNA 甲基化（一）：5mC 从哪来、到哪去</a><a href="#ch14-s16">16DNA 甲基化（二）：哺乳动物里的功能与发育两次“重编程”</a><a href="#ch14-s17">17DNA 甲基化（三）：基因组分布与 CpG 岛</a><a href="#ch14-s18">18DNA 甲基化与癌症：一高三低，外加 CTCF 位点可能题型：简答 / 多选（四种经…</a><a href="#ch14-s19">19DNA 甲基化检测（一）：MRE-seq、MeDIP-seq、MBD-seq</a><a href="#ch14-s20">20DNA 甲基化检测（二）：亚硫酸氢盐、WGBS / RRBS、芯片与三代直接读取</a><a href="#ch14-s21">21DNA 甲基化数据分析：MRE/MeDIP/MBD 流程与 Bisulfite 流程</a><a href="#ch14-s22">22自测题：14 题，检查你是不是真的懂了</a><a href="#ch14-s23">23答案与查漏补缺</a><a href="#ch14-s24">24一页纸速查表（考前 3 分钟）</a></nav>
 </div>
 <div class="wrap emb">
 
@@ -19567,15 +19684,21 @@ Fraction of reads explained by "+-,-+": 0.0161
   </div>
 </section>
 
-</div></div>
-<div class="chapter" id="ch15"><div class="wrap">
+</div>
+</div>
+</div>
+</div>
+<div class="chapter" id="ch15">
+<div class="chapter-grid">
+<aside class="side-outline" aria-label="本章标题与目录"><div class="so-head"><div class="so-kicker">本章标题</div><div class="so-ch">第 15 章 · 肿瘤异质性 · 反卷积 · 液体活检（W14）</div></div><details class="so-fold" open><summary><span>📑 本章目录</span><span class="so-count">17 节 · 点击展开/收起</span></summary><nav class="so-links" aria-label="本章小节标题"><a href="#ch15-s0" data-target="ch15-s0"><span class="so-n">00</span><span class="so-t">学习地图：这一讲到底在讲什么</span></a><a href="#ch15-s1" data-target="ch15-s1"><span class="so-n">01</span><span class="so-t">引言的“幸福指数调查”：为什么要从 bulk 走向 single-cell 思维</span></a><a href="#ch15-s2" data-target="ch15-s2"><span class="so-n">02</span><span class="so-t">正常状态（稳态）的细胞异质性：三类细胞</span></a><a href="#ch15-s3" data-target="ch15-s3"><span class="so-n">03</span><span class="so-t">疾病状态下的细胞异质性：谁坏了，谁在帮倒忙</span></a><a href="#ch15-s4" data-target="ch15-s4"><span class="so-n">04</span><span class="so-t">用哪类组学数据研究异质性：表达、表观、基因组</span></a><a href="#ch15-s5" data-target="ch15-s5"><span class="so-n">05</span><span class="so-t">基于单细胞数据的异质性分析：强大，但有局限</span></a><a href="#ch15-s6" data-target="ch15-s6"><span class="so-n">06</span><span class="so-t">基于 bulk 数据的异质性分析：有参考 vs 无参考</span></a><a href="#ch15-s7" data-target="ch15-s7"><span class="so-n">07</span><span class="so-t">基于 RNA-seq 的反卷积策略（有参考矩阵）：前置准备与分析方向</span></a><a href="#ch15-s8" data-target="ch15-s8"><span class="so-n">08</span><span class="so-t">CIBERSORTx 与“肿瘤反卷积为什么这么难”</span></a><a href="#ch15-s9" data-target="ch15-s9"><span class="so-n">09</span><span class="so-t">TIMER 与 TIDE：从“免疫细胞多少”到“免疫为什么没起作用”</span></a><a href="#ch15-s10" data-target="ch15-s10"><span class="so-n">10</span><span class="so-t">DNA 甲基化的异质性分析：MethylPurify 与 EpiSCORE</span></a><a href="#ch15-s11" data-target="ch15-s11"><span class="so-n">11</span><span class="so-t">临床转化：cfDNA 液体活检——一管血里的“全身体检”</span></a><a href="#ch15-s12" data-target="ch15-s12"><span class="so-n">12</span><span class="so-t">多癌早筛 PATHFINDER 与早筛性能的瓶颈</span></a><a href="#ch15-s13" data-target="ch15-s13"><span class="so-n">13</span><span class="so-t">未来展望：甲基化 + 片段组学，两条腿走路</span></a><a href="#ch15-s14" data-target="ch15-s14"><span class="so-n">14</span><span class="so-t">自测题：12 题，检查你是不是真的懂了</span></a><a href="#ch15-s15" data-target="ch15-s15"><span class="so-n">15</span><span class="so-t">答案与查漏补缺</span></a><a href="#ch15-s16" data-target="ch15-s16"><span class="so-n">16</span><span class="so-t">一页纸速查表（考前 3 分钟）</span></a></nav></details><div class="so-foot"><a href="#book-toc">↑ 全书章节一览</a></div></aside>
+<div class="chapter-main">
+<div class="wrap chapter-top">
 <div class="ch-head">
   <div class="kicker">详细版 · 第 15 章 / 共 15 章</div>
   <h2><span class="chno">第 15 章</span><span>肿瘤异质性 · 反卷积 · 液体活检（W14）</span></h2>
   <div class="meta">来源：作业12 · w14._Heterogeneity.pdf（W14，12-14/12-15，PDF 11 页）· 按课件逐页拆解 + 25 张课件原图 + 12 道自测（新写）</div>
 </div>
 <div class="focus-box"><div class="fb-title">🎯 期末重点 · 考点 · 难点（先看这一框，再读正文）</div><ul><li><b>必考：</b>正常稳态三类细胞（<b>组织特异性</b>：肝细胞、肺泡Ⅰ型、足细胞、胰岛 β 细胞、小肠吸收；<b>组织共享型</b>：神经元、肌肉、脂肪（白/棕/米）；<b>普遍分布型</b>：内皮、成纤维、免疫、脂肪/间充质干细胞）；疾病改变（T 细胞浸润多预后好、<b>TIL &lt; 30% 冷肿瘤</b>；成纤维→纤维化；内皮→血管生成；干细胞→修复差）；表达数据局限（<b>转录爆发 ON/OFF → 负二项分布、方差 &gt; 均值 → 假差异</b>；同一细胞类型时空异质性）；单细胞局限（成本/队列、过度聚类/不可解释、FFPE 难解离）；<b>反卷积 Y = Σ Xk × βk</b>；有参考 vs 无参考（NMF：无标签、因子数/初始化敏感、探索性）；CIBERSORTx 四步；<b>肿瘤只聚焦免疫的两个原因</b>（无通用肿瘤参考谱；肿瘤 RNA 多、掩盖免疫信号）→ <b>TIMER</b>；<b>TIDE</b>（dysfunction：热肿瘤、高 CD8⁺ + 高 PD-1/CTLA-4/TGF-β/IL-10；exclusion：冷肿瘤、低 CD8⁺ + 高 TAM/M2/CAF/MDSC；得分高→免疫治疗不易起效）；甲基化异质性：<b>MethylPurify</b>（无参考、EM、区分肿瘤/正常）、<b>EpiSCORE 五步</b>（scRNA 表达矩阵 → 表达-甲基化插补规则 → 甲基化参考矩阵 → wRPC → CellDMC）；肿瘤纯度工具（ABSOLUTE 基因组 / ESTIMATE 转录组 / InfiniumPurify 甲基化芯片）；<b>cfDNA</b> 来源（凋亡/坏死/中性粒细胞炎性死亡/主动分泌）、正常 &lt;100 ng/mL；液体活检（CTC、外泌体、cfDNA、mRNA、miRNA、蛋白/代谢物；无创可重复动态、难取样组织、早筛/疗效监测/复发预警）；<b>PATHFINDER 1 vs 2</b>（6,662→35,878 人；PPV 38%→60.3%；特异 99.1%→99.64%；溯源 85%→91.3%；敏感 29%→39.3%；I/II 期 48%→53%）；早筛瓶颈（肿瘤分数极低、参考矩阵稀疏、cfDNA 全身混合共线性强、甲基化可规避 CHIP）；<b>甲基化 + 片段组学</b>（片段长度/末端偏好/核小体足迹；正交；1,294 例泛癌 cfDNA；99% 特异下敏感 63.3%→76.6%）。</li><li><b>常考题型：</b>单选/多选（细胞归类、数字、工具-用途、TIDE 两型）；简答（反卷积方程、有/无参考比较、肿瘤为什么只聚焦免疫、EpiSCORE 步骤、早筛为什么难）；论述（W15 案例 3 冷热肿瘤、W15 案例 4 肺腺癌 500 基因）。</li><li><b>易错难点：</b>TIDE dysfunction（热肿瘤、进去没劲）vs exclusion（冷肿瘤、被挡在外）别反；PATHFINDER 2 敏感性 39.3%（不是 29%）；联合模型 76.6% 是在 99% 特异性下、提升的是敏感性；cfDNA 中 90% 以上来自健康组织，早期肿瘤片段可低至千分之一、晚期约 10%；TIL 与 TAM 不同（TAM 是 M2 型巨噬细胞）；EpiSCORE 的参考矩阵是用 scRNA-seq 插补出来的。</li></ul></div>
-<nav class="chtoc" aria-label="本章目录"><span class="chtoc-t">本章目录（点击跳转）</span><a href="#ch15-s0">00学习地图：这一讲到底在讲什么</a><a href="#ch15-s1">01引言的“幸福指数调查”：为什么要从 bulk 走向 single-cell 思维</a><a href="#ch15-s2">02正常状态（稳态）的细胞异质性：三类细胞</a><a href="#ch15-s3">03疾病状态下的细胞异质性：谁坏了，谁在帮倒忙</a><a href="#ch15-s4">04用哪类组学数据研究异质性：表达、表观、基因组</a><a href="#ch15-s5">05基于单细胞数据的异质性分析：强大，但有局限</a><a href="#ch15-s6">06基于 bulk 数据的异质性分析：有参考 vs 无参考</a><a href="#ch15-s7">07基于 RNA-seq 的反卷积策略（有参考矩阵）：前置准备与分析方向</a><a href="#ch15-s8">08CIBERSORTx 与“肿瘤反卷积为什么这么难”</a><a href="#ch15-s9">09TIMER 与 TIDE：从“免疫细胞多少”到“免疫为什么没起作用”</a><a href="#ch15-s10">10DNA 甲基化的异质性分析：MethylPurify 与 EpiSCORE</a><a href="#ch15-s11">11临床转化：cfDNA 液体活检——一管血里的“全身体检”</a><a href="#ch15-s12">12多癌早筛 PATHFINDER 与早筛性能的瓶颈</a><a href="#ch15-s13">13未来展望：甲基化 + 片段组学，两条腿走路</a><a href="#ch15-s14">14自测题：12 题，检查你是不是真的懂了</a><a href="#ch15-s15">15答案与查漏补缺</a><a href="#ch15-s16">16一页纸速查表（考前 3 分钟）</a></nav>
 </div>
 <div class="wrap emb">
 
@@ -20291,15 +20414,21 @@ Fraction of reads explained by "+-,-+": 0.0161
   </div>
 </section>
 
-</div></div>
-<div class="chapter" id="chA"><div class="wrap">
+</div>
+</div>
+</div>
+</div>
+<div class="chapter" id="chA">
+<div class="chapter-grid">
+<aside class="side-outline" aria-label="本章标题与目录"><div class="so-head"><div class="so-kicker">本章标题</div><div class="so-ch">附录 A · 阶段复习课（一）：W7 复习与综合案例分析</div></div><details class="so-fold" open><summary><span>📑 本章目录</span><span class="so-count">18 节 · 点击展开/收起</span></summary><nav class="so-links" aria-label="本章小节标题"><a href="#chA-s0" data-target="chA-s0"><span class="so-n">00</span><span class="so-t">学习地图：这一讲到底在讲什么</span></a><a href="#chA-s1" data-target="chA-s1"><span class="so-n">01</span><span class="so-t">W1-1 核心词汇：一条 DNA 是怎么变成一条 read 的</span></a><a href="#chA-s2" data-target="chA-s2"><span class="so-n">02</span><span class="so-t">W1-2 核心词汇：FASTQ 与 FASTQC——数据进门的第一道体检</span></a><a href="#chA-s3" data-target="chA-s3"><span class="so-n">03</span><span class="so-t">W2 核心词汇：RNA-seq 上游——把 read 变成"表达量"之前的事</span></a><a href="#chA-s4" data-target="chA-s4"><span class="so-n">04</span><span class="so-t">W3 核心词汇：RNA-seq 下游——从 count 到"哪些基因真的变了"</span></a><a href="#chA-s5" data-target="chA-s5"><span class="so-n">05</span><span class="so-t">W5 核心词汇：聚类与功能富集——把一长串基因"分组"和"解释"</span></a><a href="#chA-s6" data-target="chA-s6"><span class="so-n">06</span><span class="so-t">W6 核心词汇：单细胞——两个标签、四种"零"、一个 Pseudobulk</span></a><a href="#chA-s7" data-target="chA-s7"><span class="so-n">07</span><span class="so-t">习题回顾 1：RIP-seq——"给你一张流程图，写分析流程和软件"</span></a><a href="#chA-s8" data-target="chA-s8"><span class="so-n">08</span><span class="so-t">综合案例分析 1：药物处理的时间序列——"流程 + 降解评估"</span></a><a href="#chA-s9" data-target="chA-s9"><span class="so-n">09</span><span class="so-t">批次效应补充思考题：为什么"去批次软件"救不了糟糕的设计</span></a><a href="#chA-s10" data-target="chA-s10"><span class="so-n">10</span><span class="so-t">习题回顾：10X scRNA-seq 全流程总结——这一讲最该背下来的一张表</span></a><a href="#chA-s11" data-target="chA-s11"><span class="so-n">11</span><span class="so-t">综合案例分析 2：心脏组织——"先建全局图谱，再钻亚群"</span></a><a href="#chA-s12" data-target="chA-s12"><span class="so-n">12</span><span class="so-t">综合案例分析 3：ORA 一无所获，换成 GSEA 为什么就有戏</span></a><a href="#chA-s13" data-target="chA-s13"><span class="so-n">13</span><span class="so-t">综合案例分析 4：测序深度 vs 生物学重复——钱该花在哪</span></a><a href="#chA-s14" data-target="chA-s14"><span class="so-n">14</span><span class="so-t">综合案例分析 5：Pseudobulk——整份课件的"压轴大题"</span></a><a href="#chA-s15" data-target="chA-s15"><span class="so-n">15</span><span class="so-t">自测题：看看你是"记住了"还是"学会了"</span></a><a href="#chA-s16" data-target="chA-s16"><span class="so-n">16</span><span class="so-t">答案与解析</span></a><a href="#chA-s17" data-target="chA-s17"><span class="so-n">17</span><span class="so-t">速查表：考前 10 分钟就看这一页</span></a></nav></details><div class="so-foot"><a href="#book-toc">↑ 全书章节一览</a></div></aside>
+<div class="chapter-main">
+<div class="wrap chapter-top">
 <div class="ch-head">
   <div class="kicker">阶段复习 · 作业5.5（带 .5 的文件夹）</div>
   <h2><span class="chno">附录 A</span><span>阶段复习课（一）：W7 复习与综合案例分析</span></h2>
   <div class="meta">来源：作业5.5 · w7.Review & Case Study (1).pdf · 原拆解页整页合并：W1–W6 核心词汇 + 5 个综合案例 + 自测题 + 速查表</div>
 </div>
 <div class="focus-box"><div class="fb-title">🎯 期末重点 · 考点 · 难点（先看这一框，再读正文）</div><ul><li><b>为什么必看：</b>这是期中前的<b>阶段复习课</b>，把 W1–W6 串成 5 个综合案例（RIP-seq 流程、药物处理时间序列、批次效应、10X 全流程、心脏组织建图谱、ORA 换 GSEA、深度 vs 重复、Pseudobulk）——论述题就是这类「给场景写流程 + 软件」。</b></li><li><b>必背：</b>10X scRNA-seq 12 步全流程、Pseudobulk 四问、ORA vs GSEA、生物学重复 vs 技术重复、批次效应。</b></li><li><b>难点：</b>为什么「去批次软件救不了糟糕设计」；为什么单细胞差异分析不能直接 Wilcoxon（把细胞当重复）。</b></li></ul></div>
-<nav class="chtoc" aria-label="本章目录"><span class="chtoc-t">本章目录（点击跳转）</span><a href="#chA-s0">00学习地图：这一讲到底在讲什么</a><a href="#chA-s1">01W1-1 核心词汇：一条 DNA 是怎么变成一条 read 的</a><a href="#chA-s2">02W1-2 核心词汇：FASTQ 与 FASTQC——数据进门的第一道体检</a><a href="#chA-s3">03W2 核心词汇：RNA-seq 上游——把 read 变成"表达量"之前的事</a><a href="#chA-s4">04W3 核心词汇：RNA-seq 下游——从 count 到"哪些基因真的变了"</a><a href="#chA-s5">05W5 核心词汇：聚类与功能富集——把一长串基因"分组"和"解释"</a><a href="#chA-s6">06W6 核心词汇：单细胞——两个标签、四种"零"、一个 Pseudobulk</a><a href="#chA-s7">07习题回顾 1：RIP-seq——"给你一张流程图，写分析流程和软件"</a><a href="#chA-s8">08综合案例分析 1：药物处理的时间序列——"流程 + 降解评估"</a><a href="#chA-s9">09批次效应补充思考题：为什么"去批次软件"救不了糟糕的设计</a><a href="#chA-s10">10习题回顾：10X scRNA-seq 全流程总结——这一讲最该背下来的一张表</a><a href="#chA-s11">11综合案例分析 2：心脏组织——"先建全局图谱，再钻亚群"</a><a href="#chA-s12">12综合案例分析 3：ORA 一无所获，换成 GSEA 为什么就有戏</a><a href="#chA-s13">13综合案例分析 4：测序深度 vs 生物学重复——钱该花在哪</a><a href="#chA-s14">14综合案例分析 5：Pseudobulk——整份课件的"压轴大题"</a><a href="#chA-s15">15自测题：看看你是"记住了"还是"学会了"</a><a href="#chA-s16">16答案与解析</a><a href="#chA-s17">17速查表：考前 10 分钟就看这一页</a></nav>
 </div>
 <div class="wrap emb">
 <div class="big-banner">
@@ -22565,15 +22694,21 @@ Fraction of reads explained by "+-,-+": 0.0161
 
 
 
-</div></div>
-<div class="chapter" id="chB"><div class="wrap">
+</div>
+</div>
+</div>
+</div>
+<div class="chapter" id="chB">
+<div class="chapter-grid">
+<aside class="side-outline" aria-label="本章标题与目录"><div class="so-head"><div class="so-kicker">本章标题</div><div class="so-ch">附录 B · 期末复习课（二）：W15 四个综合案例 + 58 英译汉词汇</div></div><details class="so-fold" open><summary><span>📑 本章目录</span><span class="so-count">14 节 · 点击展开/收起</span></summary><nav class="so-links" aria-label="本章小节标题"><a href="#chB-s0" data-target="chB-s0"><span class="so-n">00</span><span class="so-t">学习地图：复习课 28 张片子，到底给了什么“考试情报”</span></a><a href="#chB-s1" data-target="chB-s1"><span class="so-n">01</span><span class="so-t">期末考试题型与分值 + 建议复习顺序</span></a><a href="#chB-s2" data-target="chB-s2"><span class="so-n">02</span><span class="so-t">58 个核心英文词汇：英译汉 10 分的全部范围</span></a><a href="#chB-s3" data-target="chB-s3"><span class="so-n">03</span><span class="so-t">分析流程补全题：ATAC-seq 五步流程，每一步在干什么</span></a><a href="#chB-s4" data-target="chB-s4"><span class="so-n">04</span><span class="so-t">课后思考：case-control 两个样本比较，要做 normalization 吗？</span></a><a href="#chB-s5" data-target="chB-s5"><span class="so-n">05</span><span class="so-t">综合案例 1：全基因组 60–90% CpG 高甲基化 vs CpG 岛低甲基化，矛盾吗？</span></a><a href="#chB-s6" data-target="chB-s6"><span class="so-n">06</span><span class="so-t">综合案例 2：WGBS 的 λ DNA 转化率与 C>T SNP</span></a><a href="#chB-s7" data-target="chB-s7"><span class="so-n">07</span><span class="so-t">综合案例 3：Bulk RNA-seq 反卷积——冷肿瘤还是热肿瘤？TIDE 怎么判？</span></a><a href="#chB-s8" data-target="chB-s8"><span class="so-n">08</span><span class="so-t">综合案例 4：肺腺癌 500 个高表达基因——五小问全流程设计</span></a><a href="#chB-s9" data-target="chB-s9"><span class="so-n">09</span><span class="so-t">拓展：肿瘤转移五步——从局部侵袭到远端定植</span></a><a href="#chB-s10" data-target="chB-s10"><span class="so-n">10</span><span class="so-t">拓展：肿瘤免疫四环节——免疫系统在哪一步被“卡住”</span></a><a href="#chB-s11" data-target="chB-s11"><span class="so-n">11</span><span class="so-t">自测题：8 题，按期末题型练手</span></a><a href="#chB-s12" data-target="chB-s12"><span class="so-n">12</span><span class="so-t">答案与查漏补缺</span></a><a href="#chB-s13" data-target="chB-s13"><span class="so-n">13</span><span class="so-t">一页纸速查表（考前 3 分钟）</span></a></nav></details><div class="so-foot"><a href="#book-toc">↑ 全书章节一览</a></div></aside>
+<div class="chapter-main">
+<div class="wrap chapter-top">
 <div class="ch-head">
   <div class="kicker">期末冲刺 · 作业12.5（带 .5 的文件夹）</div>
   <h2><span class="chno">附录 B</span><span>期末复习课（二）：W15 四个综合案例 + 58 英译汉词汇</span></h2>
   <div class="meta">来源：作业12.5 · w15._Review &amp; CaseStudy-II.pdf（W15，12-21 期末复习课，PDF 7 页）+ 逐字稿 · 按课件逐页拆解 + 18 张课件原图 + 58 词总表 + 8 道自测（新写）</div>
 </div>
 <div class="focus-box"><div class="fb-title">🎯 期末重点 · 考点 · 难点（先看这一框，再读正文）</div><ul><li><b>必须全背：</b>4 个综合案例的标准答案（甲基化分布、WGBS+λDNA+C&gt;T SNP、冷肿瘤/TIDE、肺腺癌 500 基因 5 小问）+ ChIP-seq normalization 课后思考 + 肿瘤转移五步/肿瘤免疫四环节 + <b>58 条核心英文词汇</b>。</li><li><b>答题纪律：</b>论述题每个小问都是一个给分点——先写结论词，再写依据，分点作答。</li></ul></div>
-<nav class="chtoc" aria-label="本章目录"><span class="chtoc-t">本章目录（点击跳转）</span><a href="#chB-s0">00学习地图：复习课 28 张片子，到底给了什么“考试情报”</a><a href="#chB-s1">01期末考试题型与分值 + 建议复习顺序</a><a href="#chB-s2">0258 个核心英文词汇：英译汉 10 分的全部范围</a><a href="#chB-s3">03分析流程补全题：ATAC-seq 五步流程，每一步在干什么</a><a href="#chB-s4">04课后思考：case-control 两个样本比较，要做 normalization …</a><a href="#chB-s5">05综合案例 1：全基因组 60–90% CpG 高甲基化 vs CpG 岛低甲基化，矛…</a><a href="#chB-s6">06综合案例 2：WGBS 的 λ DNA 转化率与 C>T SNP</a><a href="#chB-s7">07综合案例 3：Bulk RNA-seq 反卷积——冷肿瘤还是热肿瘤？TIDE 怎么判…</a><a href="#chB-s8">08综合案例 4：肺腺癌 500 个高表达基因——五小问全流程设计</a><a href="#chB-s9">09拓展：肿瘤转移五步——从局部侵袭到远端定植</a><a href="#chB-s10">10拓展：肿瘤免疫四环节——免疫系统在哪一步被“卡住”</a><a href="#chB-s11">11自测题：8 题，按期末题型练手</a><a href="#chB-s12">12答案与查漏补缺</a><a href="#chB-s13">13一页纸速查表（考前 3 分钟）</a></nav>
 </div>
 <div class="wrap emb">
 
@@ -23038,10 +23173,67 @@ Fraction of reads explained by "+-,-+": 0.0161
   </div>
 </section>
 
-</div></div>
+</div>
+</div>
+</div>
+</div>
 
 <footer class="wrap" style="margin-top:50px;padding-top:22px;border-top:1px solid var(--line);color:var(--muted);font-size:14.5px">
   <p>详细版由「课件拆解」合并而成：第 1–12 章来自作业 1–9 的原拆解页（图片均截取自老师课件，仅用于学习）；第 13–15 章、附录 B 按 11-30 至 12-21 的课件与逐字稿新写；附录 A 为作业 5.5（W7 阶段复习）。内容若与最新课件有出入，以老师课件/课堂为准。</p>
 </footer>
+
+<script>
+(function(){
+  var mq = window.matchMedia('(max-width: 980px)');
+  var folds = document.querySelectorAll('.so-fold');
+  for (var i = 0; i < folds.length; i++) { if (mq.matches) folds[i].open = false; }
+  function openForHash(){
+    var h = location.hash.replace('#', '');
+    if (!h) return;
+    var link = document.querySelector('.so-links a[data-target="' + h + '"]');
+    if (link) { var d = link.closest('details'); if (d) d.open = true; }
+  }
+  openForHash();
+  window.addEventListener('hashchange', openForHash);
+  var links = document.querySelectorAll('.so-links a');
+  for (var k = 0; k < links.length; k++) {
+    links[k].addEventListener('click', function(){
+      if (mq.matches) { var d = this.closest('details'); if (d) d.open = false; }
+    });
+  }
+  var chapters = document.querySelectorAll('.chapter');
+  var raf = false;
+  function update(){
+    raf = false;
+    var y = window.pageYOffset + 150;
+    var curCh = null;
+    for (var i = 0; i < chapters.length; i++) {
+      var r = chapters[i].getBoundingClientRect();
+      var top = r.top + window.pageYOffset;
+      if (top <= y && y < top + r.height) { curCh = chapters[i]; break; }
+      if (top > y) break;
+    }
+    if (!curCh) return;
+    var secs = curCh.querySelectorAll('section[id]');
+    var cur = null;
+    for (var j = 0; j < secs.length; j++) {
+      var t = secs[j].getBoundingClientRect().top + window.pageYOffset;
+      if (t <= y) cur = secs[j]; else break;
+    }
+    if (!cur) return;
+    var activeLinks = document.querySelectorAll('.so-links a.active');
+    for (var m = 0; m < activeLinks.length; m++) activeLinks[m].classList.remove('active');
+    var a = document.querySelector('.so-links a[data-target="' + cur.id + '"]');
+    if (a) a.classList.add('active');
+  }
+  function onScroll(){ if (!raf) { raf = true; window.requestAnimationFrame(update); } }
+  window.addEventListener('scroll', onScroll, {passive: true});
+  window.addEventListener('resize', function(){
+    if (!mq.matches) { for (var i = 0; i < folds.length; i++) folds[i].open = true; }
+  });
+  update();
+})();
+</script>
+
 </body>
 </html>
